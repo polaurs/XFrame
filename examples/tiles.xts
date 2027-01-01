@@ -1,0 +1,73 @@
+// One mesh, one texture, 2,560 transforms. Click to switch draw modes.
+import * as math from "math";
+import * as time from "time";
+import * as view from "../src/window";
+import * as gpu from "../src/gpu";
+
+fn tile(i: u32, t: f32): math.Mat4 {
+  const x = (i % 64) as f32 - 31.5;
+  const y = (i / 64) as f32 - 19.5;
+  const r = math.sqrt(x * x + y * y);
+  const wave = math.sin(r * 0.56 - t + 2 * math.sin(x * 0.16 + t * 0.7) + math.cos(y * 0.3));
+  const size = 0.24 + wave * 0.16;
+  const angle = wave * 1.7 + 0.07 * x + t * 0.35;
+  const shape = math.mul(math.rotationZ(angle), math.scaling(math.vec3(size, size, 1)));
+  return math.mul(math.translation(math.vec3(x, y, 0.25)), shape);
+}
+
+fn camera(w: view.Window): math.Mat4 {
+  const width = view.width(w) as f32;
+  const height = view.height(w) as f32;
+  let scale = width / 34;
+  if (height / 22 < scale) { scale = height / 22; }
+  return math.scaling(math.vec3(scale / width, scale / height, 1));
+}
+
+fn run(w: view.Window, d: gpu.Device): i32 {
+  const pixels: Array<u8, 16> = [255, 196, 92, 255, 255, 107, 96, 255, 98, 237, 216, 255, 40, 150, 203, 255];
+  const count: u32 = 2560;
+  const batch = gpu.createQuadBatch(d, count);
+  const shader = gpu.createTexturedShader(d);
+  const texture = gpu.createTexture(d, 2, 2, pixels);
+  if (batch == null || shader == null || texture == null) { return 3; }
+  const modes = gpu.batchModes();
+  const start = time.monotonicNanos();
+  let mode = modes.instanced;
+  let delay: u32 = 0;
+  while (view.wait(w, delay)) {
+    if (view.escapePressed(w)) { break; }
+    if (view.minimized(w) || view.width(w) == 0 || view.height(w) == 0) { delay = 100; continue; }
+    delay = 0;
+    let t = ((time.monotonicNanos() - start) as f32) * 0.000000001;
+    when (feature.smoke) { t = 0; }
+    if (view.clicked(w)) {
+      mode = (mode + 1) % 3;
+      if (mode == modes.individual) { std.println("Individual"); }
+      else if (mode == modes.merged) { std.println("CPU merged"); }
+      else { std.println("GPU instanced"); }
+    }
+    if (!gpu.fillInstances(batch, count, (i) => tile(i, t))) { return 4; }
+    if (!gpu.begin(d, 528157)) { return 5; }
+    if (!gpu.drawBatch(d, batch, shader, texture, camera(w), count, mode) || !gpu.end(d)) { return 6; }
+    when (feature.smoke) {
+      if (mode == modes.merged) { std.println("tiles ok"); return 0; }
+      mode = (mode + 1) % 3;
+    }
+  }
+  return 0;
+}
+
+fn main(): i32 {
+  let visible = true;
+  let software = false;
+  when (feature.smoke) { visible = false; }
+  when (feature.warp) { software = true; }
+  const w = view.open("XFrame  ·  涟漪    单击切换绘制方式    Esc 退出", 1020, 660, visible);
+  if (w == null) { return 1; }
+  const d = gpu.create(w, software);
+  if (d == null) { view.close(w); return 2; }
+  const result = run(w, d);
+  gpu.close(d);
+  view.close(w);
+  return result;
+}

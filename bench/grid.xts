@@ -1,0 +1,46 @@
+// A four-by-four textured square in each eight-by-eight cell. Odd instances
+// turn 90 degrees. A phase change translates every square by two pixels.
+import * as math from "math";
+import * as gpu from "../src/gpu";
+
+export fn texture(d: gpu.Device): gpu.Texture | null {
+  const pixels: Array<u8, 16> = [255, 49, 96, 255, 254, 193, 90, 211, 11, 204, 180, 156, 65, 134, 251, 7];
+  return gpu.createTexture(d, 2, 2, pixels);
+}
+
+export fn camera(): math.Mat4 {
+  return math.scaling(math.vec3(1.0 / 512, 1.0 / 512, 1));
+}
+
+export fn model(i: u32, step: u32): math.Mat4 {
+  let m = math.scaling(math.vec3(2, 2, 1));
+  if (i % 2 != 0) {
+    m.c0 = math.vec4(0, 2, 0, 0);
+    m.c1 = math.vec4(-2, 0, 0, 0);
+  }
+  const x = ((i % 128) * 8 + 3 + step * 2) as f32;
+  const y = ((i / 128) * 8 + 4) as f32;
+  m.c3 = math.vec4(x - 512, 512 - y, 0.25, 1);
+  return m;
+}
+
+export fn fill(batch: gpu.Batch, count: u32, step: u32): boolean {
+  return gpu.fillInstances(batch, count, (i) => model(i, step));
+}
+
+// Control for the cost of crossing module boundaries to construct records.
+// Keep the branch, coordinates and sign of zero identical to model().
+export fn columns(i: u32, step: u32): math.Mat4 {
+  let m: math.Mat4 = {
+    c0: { x: 2, y: 0, z: 0, w: 0 }, c1: { x: 0, y: 2, z: 0, w: 0 },
+    c2: { x: 0, y: 0, z: 1, w: 0 }, c3: { x: 0, y: 0, z: 0, w: 1 }
+  };
+  if (i % 2 != 0) {
+    m.c0 = { x: 0, y: 2, z: 0, w: 0 };
+    m.c1 = { x: -2, y: 0, z: 0, w: 0 };
+  }
+  const x = ((i % 128) * 8 + 3 + step * 2) as f32;
+  const y = ((i / 128) * 8 + 4) as f32;
+  m.c3 = { x: x - 512, y: 512 - y, z: 0.25, w: 1 };
+  return m;
+}

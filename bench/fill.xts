@@ -1,0 +1,63 @@
+// Compare loop vs callback, then math constructors vs inline record fields.
+// No GPU commands or readbacks in the timed interval.
+import * as time from "time";
+import * as view from "../src/window";
+import * as gpu from "../src/gpu";
+import * as grid from "./grid";
+
+declare fn equal(device: usize, a: usize, b: usize, count: u32): boolean from "xf_equal_models";
+
+fn measure(a: gpu.Batch, b: gpu.Batch, c: gpu.Batch, count: u32, step: u32, mode: u32): usize {
+  const start = time.monotonicNanos();
+  if (mode == 1) {
+    if (!gpu.fillInstances(b, count, (i) => grid.model(i, step))) { return 0; }
+  } else if (mode == 2) {
+    if (!gpu.fillInstances(c, count, (i) => grid.columns(i, step))) { return 0; }
+  } else {
+    for (let i: u32 = 0; i < count; i++) {
+      if (!gpu.setInstance(a, i, grid.model(i, step))) { return 0; }
+    }
+  }
+  return time.monotonicNanos() - start;
+}
+
+fn run(d: gpu.Device): i32 {
+  const a = gpu.createQuadBatch(d, 16384);
+  const b = gpu.createQuadBatch(d, 16384);
+  const c = gpu.createQuadBatch(d, 16384);
+  if (a == null || b == null || c == null) { return 3; }
+  const counts: Array<u32, 3> = [1024, 4096, 16384];
+  for (let k: usize = 0; k < counts.length; k++) {
+    const count = counts[k];
+    for (let i: u32 = 0; i < 132; i++) {
+      // Each transform phase sees all six execution orders.
+      const step = (i + i / 6) % 2;
+      let samples: Array<usize, 3>;
+      for (let j: u32 = 0; j < 3; j++) {
+        let mode = (i + j) % 3;
+        if ((i / 3) % 2 != 0) { mode = 2 - mode; }
+        const elapsed = measure(a, b, c, count, step, mode);
+        if (elapsed == 0) { return 4; }
+        samples[mode as usize] = elapsed;
+      }
+      unsafe(() => {
+        if (!equal(d.id, a.batchId, b.batchId, count) || !equal(d.id, b.batchId, c.batchId, count)) { return 5; }
+      });
+      std.println(samples[0]);
+      std.println(samples[1]);
+      std.println(samples[2]);
+    }
+  }
+  return 0;
+}
+
+fn main(): i32 {
+  const w = view.open("Instance preparation", 96, 96, false);
+  if (w == null) { return 1; }
+  const d = gpu.create(w, true);
+  if (d == null) { view.close(w); return 2; }
+  const result = run(d);
+  gpu.close(d);
+  view.close(w);
+  return result;
+}

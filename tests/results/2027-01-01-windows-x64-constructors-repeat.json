@@ -1,0 +1,260 @@
+{
+  "date": "2027-01-01",
+  "capture": "bench/compare_fill.py using uncached builds",
+  "cpu": "AMD Ryzen 9 9955HX 16-Core Processor",
+  "xframe": "0.2.0-dev",
+  "compilers": {
+    "baseline": "e51eeef829f57d9b9133bb32972a0a420a45cd11607585ffb2714515de2913c2",
+    "candidate": "bcb11eacddaf84dc13d609b31036b5e0c7e673bbccf28589767e530f4e8a46e2"
+  },
+  "sourceSha256": {
+    "bench/fill.xts": "726085f8e2a8f24c3c53cb5e1013d5b05f9015d0d8b337fb75ec6a1242a721d3",
+    "bench/batch_probe.c": "da3f7b76df1205ed9009ad3f02b2843c54640cca051bc86f8188904697ce383d",
+    "bench/grid.xts": "b66e5313b1b1195585944a4e3634ebdea7a9730153881ed84b2c3f52d698ca3a",
+    "bench/samples.py": "ca0dec24e6a9edc2451aedc22623c257d9e27cdd90c4794795e767101169e1a3",
+    "src/window.xts": "5e954600465d88fa0038b22d04ea6789880c102e86d8fa85ca50d6324fbc12b1",
+    "tests/gpu_probe.c": "af7567a05f53442aa31b0013560c32f4767f08d77ac15ed8adcb99c377db1627",
+    "tests/verify_gpu.py": "438d0981b6a74d4e8b0295426c0c1d0cf4c8b760e400cf082d8939bad0bb947e",
+    "bench/batches.py": "5021296a08161a6cc02fc5513f41079018fbb40c8bc83c19487aa2e57ecc4100",
+    "src/gpu.xts": "e75243bd66519c600a259f612a5a49cc3a343654efb34e6d91c9f7264afec146",
+    "src/win/gpu.xts": "2c706f2498412c43c198e4be95776d46bd0373a5270e22d94b162d9a40b9fbb2",
+    "src/win/gpu.c": "441e2c5d8798dbec91ae0711c8402d1d79f0c526a220aeb68230c2ff41297b3d"
+  },
+  "exeSha256": {
+    "baselineWhole": "a843eeb60812fd812c627c1aa2540b3cf42d8fb619494eeca3f54a1f3fc97a7a",
+    "baselineSplit": "0eae0fc7fa87c78466885772c7145bd43802ebc3c330abb1fefe32cbfdce2371",
+    "candidateWhole": "a843eeb60812fd812c627c1aa2540b3cf42d8fb619494eeca3f54a1f3fc97a7a",
+    "candidateSplit": "02b78471441c864198b0c87b3601ab34f8dc8166fb93e0100bf3b2b541b0638c"
+  },
+  "runs": 10,
+  "warmup": 12,
+  "pairsPerRun": 120,
+  "timing": {
+    "candidateSplit": [
+      {
+        "count": 1024,
+        "pairs": 1200,
+        "directUs": {
+          "median": 12.3,
+          "p95": 13.9
+        },
+        "callbackUs": {
+          "median": 12.9,
+          "p95": 13.1
+        },
+        "columnsUs": {
+          "median": 12.9,
+          "p95": 13.3
+        },
+        "callbackOverDirect": {
+          "median": 1.04878,
+          "p95": 1.065041
+        },
+        "columnsOverCallback": {
+          "median": 1.0,
+          "p95": 1.022222
+        }
+      },
+      {
+        "count": 4096,
+        "pairs": 1200,
+        "directUs": {
+          "median": 50.45,
+          "p95": 57.1
+        },
+        "callbackUs": {
+          "median": 52.7,
+          "p95": 56.1
+        },
+        "columnsUs": {
+          "median": 52.8,
+          "p95": 56.9
+        },
+        "callbackOverDirect": {
+          "median": 1.048096,
+          "p95": 1.067061
+        },
+        "columnsOverCallback": {
+          "median": 0.998099,
+          "p95": 1.043893
+        }
+      },
+      {
+        "count": 16384,
+        "pairs": 1200,
+        "directUs": {
+          "median": 204.0,
+          "p95": 233.0
+        },
+        "callbackUs": {
+          "median": 212.5,
+          "p95": 227.6
+        },
+        "columnsUs": {
+          "median": 212.7,
+          "p95": 226.4
+        },
+        "callbackOverDirect": {
+          "median": 1.04333,
+          "p95": 1.107708
+        },
+        "columnsOverCallback": {
+          "median": 0.998145,
+          "p95": 1.060143
+        }
+      }
+    ],
+    "whole": [
+      {
+        "count": 1024,
+        "pairs": 1200,
+        "directUs": {
+          "median": 10.9,
+          "p95": 11.3
+        },
+        "callbackUs": {
+          "median": 10.8,
+          "p95": 11.2
+        },
+        "columnsUs": {
+          "median": 10.8,
+          "p95": 11.2
+        },
+        "callbackOverDirect": {
+          "median": 0.990826,
+          "p95": 1.009524
+        },
+        "columnsOverCallback": {
+          "median": 1.0,
+          "p95": 1.009524
+        }
+      },
+      {
+        "count": 4096,
+        "pairs": 1200,
+        "directUs": {
+          "median": 43.8,
+          "p95": 45.7
+        },
+        "callbackUs": {
+          "median": 43.4,
+          "p95": 46.1
+        },
+        "columnsUs": {
+          "median": 43.4,
+          "p95": 45.9
+        },
+        "callbackOverDirect": {
+          "median": 0.993088,
+          "p95": 1.020089
+        },
+        "columnsOverCallback": {
+          "median": 0.99768,
+          "p95": 1.036437
+        }
+      },
+      {
+        "count": 16384,
+        "pairs": 1200,
+        "directUs": {
+          "median": 176.6,
+          "p95": 188.8
+        },
+        "callbackUs": {
+          "median": 175.0,
+          "p95": 186.0
+        },
+        "columnsUs": {
+          "median": 174.7,
+          "p95": 185.7
+        },
+        "callbackOverDirect": {
+          "median": 0.991573,
+          "p95": 1.047181
+        },
+        "columnsOverCallback": {
+          "median": 0.997123,
+          "p95": 1.05896
+        }
+      }
+    ],
+    "baselineSplit": [
+      {
+        "count": 1024,
+        "pairs": 1200,
+        "directUs": {
+          "median": 24.2,
+          "p95": 25.1
+        },
+        "callbackUs": {
+          "median": 24.6,
+          "p95": 25.4
+        },
+        "columnsUs": {
+          "median": 13.0,
+          "p95": 13.5
+        },
+        "callbackOverDirect": {
+          "median": 1.020492,
+          "p95": 1.032922
+        },
+        "columnsOverCallback": {
+          "median": 0.530612,
+          "p95": 0.54065
+        }
+      },
+      {
+        "count": 4096,
+        "pairs": 1200,
+        "directUs": {
+          "median": 97.4,
+          "p95": 106.1
+        },
+        "callbackUs": {
+          "median": 99.0,
+          "p95": 107.1
+        },
+        "columnsUs": {
+          "median": 52.4,
+          "p95": 58.0
+        },
+        "callbackOverDirect": {
+          "median": 1.020801,
+          "p95": 1.080402
+        },
+        "columnsOverCallback": {
+          "median": 0.528996,
+          "p95": 0.560776
+        }
+      },
+      {
+        "count": 16384,
+        "pairs": 1200,
+        "directUs": {
+          "median": 391.05,
+          "p95": 430.6
+        },
+        "callbackUs": {
+          "median": 397.6,
+          "p95": 439.0
+        },
+        "columnsUs": {
+          "median": 210.75,
+          "p95": 235.2
+        },
+        "callbackOverDirect": {
+          "median": 1.019033,
+          "p95": 1.067568
+        },
+        "columnsOverCallback": {
+          "median": 0.52854,
+          "p95": 0.571793
+        }
+      }
+    ]
+  },
+  "raw": {
+    "file": "2027-01-01-windows-x64-constructors-repeat.samples.json",
+    "sha256": "7ff743c31e266fc13c2f23d688e9d89124f11314f81fc41daf442a114afd3798"
+  }
+}

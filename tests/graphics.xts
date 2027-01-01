@@ -1,0 +1,55 @@
+import * as view from "../src/window";
+import * as g from "../src/graphics";
+
+declare fn verify(id: usize, width: u32, height: u32): boolean from "xf_verify";
+
+fn frame(w: view.Window, c: g.Canvas): boolean {
+  const bg = g.rgb(12, 20, 28);
+  if (g.end(c) || g.fill(c, 0, 0, 20, 20, 0, bg)) { return false; }
+  if (!g.begin(c, bg) || g.begin(c, bg)) { return false; }
+  if (g.fill(c, 8, 8, 0, 24, 8, bg) || g.text(c, "bad", 8, 40, 132, 40, 0, bg)) { return false; }
+  if (!g.fill(c, 8, 8, 64, 24, 8, g.rgb(32, 210, 144))) { return false; }
+  if (!g.text(c, "中文绘图", 8, 40, 132, 40, 18, g.rgb(255, 255, 255))) { return false; }
+  if (!g.end(c)) { return false; }
+  unsafe(() => { return verify(c.id, view.width(w), view.height(w)); });
+}
+
+fn check(w: view.Window, a: g.Canvas, other: view.Window, b: g.Canvas): i32 {
+  if (!frame(w, a) || !frame(other, b)) { return 4; }
+  if (!view.resize(w, 240, 128) || !view.wait(w, 0) || view.width(w) != 240 || view.height(w) != 128) { return 5; }
+  if (!frame(w, a) || view.width(other) != 192) { return 6; }
+  if (!g.begin(a, 0)) { return 7; }
+  g.close(a);
+  g.close(a);
+  if (g.end(a) || g.begin(a, 0) || !frame(other, b)) { return 8; }
+  const again = g.create(w);
+  if (again == null) { return 9; }
+  const fresh = again.id != a.id && !g.begin(a, 0) && frame(w, again);
+  g.close(again);
+  if (!fresh) { return 10; }
+  if (!g.begin(b, 0)) { return 11; }
+  view.close(other);
+  if (g.end(b) || g.create(other) != null || g.begin(b, 0)) { return 12; }
+  return 0;
+}
+
+fn main(): i32 {
+  const w = view.open("A", 160, 96, false);
+  if (w == null) { return 1; }
+  const other = view.open("B", 192, 96, false);
+  if (other == null) { view.close(w); return 2; }
+  let result: i32 = 3;
+  const a = g.create(w);
+  if (a != null) {
+    const b = g.create(other);
+    if (b != null) {
+      result = check(w, a, other, b);
+      g.close(b);
+    }
+    g.close(a);
+  }
+  view.close(other);
+  view.close(w);
+  if (result == 0) { std.println("graphics pixels, resize, lifetime ok"); }
+  return result;
+}

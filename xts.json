@@ -1,0 +1,16 @@
+{
+  "name": "xframe",
+  "version": "0.2.0-dev",
+  "exports": {
+    "./window": "./src/window.xts",
+    "./graphics": "./src/graphics.xts",
+    "./gpu": "./src/gpu.xts",
+    "./win/overlay": "./src/win/overlay.xts"
+  },
+  "native": {
+    "windows": {
+      "./src/win/graphics.xts": ["./src/win/graphics.c", "lib:d2d1", "lib:dwrite", "lib:gdi32"],
+      "./src/win/gpu.xts": ["./src/win/gpu.c"]
+    }
+  }
+}

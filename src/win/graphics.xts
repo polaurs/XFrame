@@ -1,0 +1,32 @@
+import * as host from "window";
+
+// The HWND is borrowed only while attaching, beginning or presenting.
+export fn handle(id: usize): usize {
+  const w: host.Window = { id };
+  return host.nativeHandle(w);
+}
+
+export declare fn create(handle: usize): usize from "xf_create";
+export declare fn begin(id: usize, handle: usize, rgb: u32): boolean from "xf_begin";
+export declare fn fill(id: usize, x: f32, y: f32, width: f32, height: f32, radius: f32, rgb: u32): boolean from "xf_fill";
+export declare fn text(id: usize, value: string, x: f32, y: f32, width: f32, height: f32, size: f32, rgb: u32): boolean from "xf_text";
+export declare fn end(id: usize, handle: usize): boolean from "xf_end";
+export declare fn close(id: usize): void from "xf_close";
+// Borrowed read-only premultiplied BGRA. Valid only between end and begin/close.
+export declare fn frame(id: usize, width: Ptr<u32>, height: Ptr<u32>): Ptr<u8> from "xf_frame";
+
+
+export declare fn beginScale(id: usize, handle: usize, rgb: u32, alpha: f32, scale: f32): boolean from "xf_begin_scale";
+export declare fn clip(id: usize, x: f32, y: f32, width: f32, height: f32): boolean from "xf_clip";
+export declare fn popClip(id: usize): boolean from "xf_pop";
+export declare fn path(id: usize, xy: Slice<f32>, count: usize, closed: boolean, stroke: f32, rgb: u32, alpha: f32): boolean from "xf_path";
+export declare fn roundClip(id: usize, x: f32, y: f32, width: f32, height: f32, radius: f32): boolean from "xf_round_clip";
+export declare fn rect(id: usize, x: f32, y: f32, width: f32, height: f32, radius: f32, stroke: f32, rgb: u32, alpha: f32): boolean from "xf_rect";
+export declare fn line(id: usize, x: f32, y: f32, x2: f32, y2: f32, stroke: f32, rgb: u32, alpha: f32): boolean from "xf_line";
+export declare fn oval(id: usize, x: f32, y: f32, rx: f32, ry: f32, stroke: f32, rgb: u32, alpha: f32): boolean from "xf_oval";
+export declare fn gradient(id: usize, x: f32, y: f32, width: f32, height: f32, radius: f32, first: u32, last: u32, alpha: f32, radial: boolean): boolean from "xf_gradient";
+export declare fn fontFamily(id: usize, name: string): boolean from "xf_font_family";
+export declare fn measure(id: usize, value: string, size: f32, face: u32): f32 from "xf_measure";
+export declare fn label(id: usize, value: string, x: f32, y: f32, width: f32, height: f32, size: f32, style: u32, rgb: u32, alpha: f32, highlight: u32, cursor: f32, scroll: f32): boolean from "xf_label";
+export declare fn uploadBgra(id: usize, slot: u32, revision: usize, data: Ptr<u8>, bytes: usize, width: u32, height: u32): boolean from "xf_upload";
+export declare fn image(id: usize, slot: u32, x: f32, y: f32, width: f32, height: f32, radius: f32, angle: f32, alpha: f32): boolean from "xf_image";

@@ -1,0 +1,131 @@
+import * as gpu from "../src/gpu";
+import * as view from "../src/window";
+import * as win from "../src/win/gpu";
+import * as math from "math";
+import * as strings from "strings";
+import * as grid from "../bench/grid";
+
+declare fn inspect(id: usize, count: u32, uploads: usize): boolean from "xf_check_prefix";
+declare fn observe(id: usize, batch: usize, shader: usize): boolean from "xf_watch_batch";
+declare fn cleaned(): boolean from "xf_batch_clean";
+
+fn render(d: gpu.Device, b: gpu.Batch, s: gpu.Shader, t: gpu.Texture,
+camera: math.Mat4, count: u32, mode: u32, bytes: usize): boolean {
+  if (!gpu.begin(d, 1122867)) { return false; }
+  if (!gpu.drawBatch(d, b, s, t, camera, count, mode)) { return false; }
+  unsafe(() => { if (!inspect(d.id, count, bytes)) { return false; } });
+  return gpu.end(d);
+}
+
+fn check(d: gpu.Device, b: gpu.Batch, s: gpu.Shader, t: gpu.Texture, count: u32, mode: u32, bytes: usize): boolean {
+  return render(d, b, s, t, grid.camera(), count, mode, bytes);
+}
+
+// A custom XZ mesh, a translated camera and w = 2 must project to the very
+// same four-by-four square as grid.model(0, 0). All values are exact binary32.
+fn custom(d: gpu.Device, s: gpu.Shader, t: gpu.Texture): boolean {
+  let data: Array<f32, 30> = [
+  -1, 0, 1, 0, 0, 1, 0, 1, 1, 0, -1, 0, -1, 0, 1,
+  -1, 0, -1, 0, 1, 1, 0, 1, 1, 0, 1, 0, -1, 1, 1
+  ];
+  const b = gpu.createBatch(d, data, 1);
+  if (b == null) { return false; }
+  data[0] = 100;
+  let model = math.scaling(math.vec3(2, 1, 2));
+  model.c3 = math.vec4(-500, 1, 500, 1);
+  if (!gpu.setInstance(b, 0, model)) { return false; }
+  let camera = math.identity4();
+  camera.c0 = math.vec4(1.0 / 256, 0, 0, 0);
+  camera.c1 = math.vec4(0, 0, 0.5, 1);
+  camera.c2 = math.vec4(0, 1.0 / 256, 0, 0);
+  camera.c3 = math.vec4(-9.0 / 256, 8.0 / 256, 0, 1);
+  const modes = gpu.batchModes();
+  return render(d, b, s, t, camera, 1, modes.individual, 0)
+  && render(d, b, s, t, camera, 1, modes.merged, 120)
+  && render(d, b, s, t, camera, 1, modes.instanced, 48);
+}
+
+fn exercise(d: gpu.Device, other: gpu.Device): i32 {
+  if (gpu.createQuadBatch(d, 0) != null || gpu.createQuadBatch(d, 4294967295) != null) { return 4; }
+  const b = gpu.createQuadBatch(d, 65);
+  const s = gpu.createTexturedShader(d);
+  const t = grid.texture(d);
+  if (b == null || s == null || t == null) { return 5; }
+  if (!custom(d, s, t)) { return 36; }
+  const camera = grid.camera();
+  const modes = gpu.batchModes();
+  const missing = "float4 vertexMain(float3 p:POSITION,float2 uv:TEXCOORD):SV_POSITION { return float4(p,1); }";
+  if (gpu.updateShader(d, s, missing) || !strings.includes(gpu.shaderError(d), "instanceMain")) { return 6; }
+  const basic = gpu.createShader(d, missing + "float4 pixelMain():SV_TARGET { return float4(1,1,1,1); }");
+  if (basic == null || gpu.shaderError(d).length != 0) { return 30; }
+  if (gpu.setInstance(b, 1, grid.model(1, 0)) || gpu.setInstance(b, 65, math.identity4())) { return 7; }
+  if (gpu.drawBatch(d, b, s, t, camera, 0) || !gpu.begin(d, 1122867)) { return 8; }
+  if (gpu.drawBatch(d, b, s, t, camera, 1) || gpu.drawBatch(d, b, s, t, camera, 0, 3)) { return 9; }
+  if (!gpu.drawBatch(d, b, s, t, camera, 0)) { return 10; }
+  unsafe(() => { if (!inspect(d.id, 0, 0)) { return 11; } });
+  if (!gpu.end(d) || !grid.fill(b, 65, 0)) { return 12; }
+  if (!gpu.begin(d, 1122867) || gpu.drawBatch(d, b, basic, t, camera, 65)) { return 31; }
+  if (!gpu.drawBatch(d, b, s, t, camera, 1, modes.individual)) { return 32; }
+  unsafe(() => { if (!inspect(d.id, 1, 0)) { return 33; } });
+  if (!gpu.end(d)) { return 34; }
+  gpu.release(d, basic);
+  const count: usize = 65;
+  if (!check(d, b, s, t, 65, modes.instanced, count * 48)) { return 13; }
+  if (!check(d, b, s, t, 65, modes.merged, count * 120)) { return 14; }
+  if (!gpu.updateShader(d, s, win.texturedSource()) || !check(d, b, s, t, 65, modes.instanced, 0)) { return 37; }
+  unsafe(() => { if (!observe(d.id, b.batchId, s.shaderId)) { return 15; } });
+
+  // A dirty tail does not disturb the resident prefix in either stream.
+  if (!gpu.setInstance(b, 64, grid.model(64, 1))) { return 16; }
+  if (!check(d, b, s, t, 64, modes.instanced, 0) || !check(d, b, s, t, 64, modes.merged, 0)) { return 17; }
+  if (!gpu.setInstance(b, 64, grid.model(64, 0))) { return 18; }
+  if (!check(d, b, s, t, 65, modes.instanced, count * 48)) { return 19; }
+  if (!check(d, b, s, t, 65, modes.merged, count * 120)) { return 20; }
+  let invalid = math.identity4();
+  invalid.c1.w = 1;
+  if (gpu.setInstance(b, 0, invalid)) { return 21; }
+  invalid.c1.w = 0;
+  invalid.c2.z = math.sqrt(-1);
+  if (gpu.setInstance(b, 0, invalid) || !check(d, b, s, t, 65, modes.instanced, 0)) { return 22; }
+  if (gpu.fillInstances(b, 66, (i) => grid.model(i, 1)) || !check(d, b, s, t, 65, modes.merged, 0)) { return 35; }
+  const foreign = gpu.createQuadBatch(other, 1);
+  if (foreign == null || !gpu.setInstance(foreign, 0, grid.model(0, 0))) { return 23; }
+  gpu.release(other, b);
+  if (!gpu.begin(d, 1122867) || gpu.drawBatch(d, foreign, s, t, camera, 1)) { return 24; }
+  if (gpu.drawBatch(d, b, s, t, camera, 66) || !gpu.drawBatch(d, b, s, t, camera, 65)) { return 25; }
+  gpu.release(d, b);
+  gpu.release(d, b);
+  if (gpu.drawBatch(d, b, s, t, camera, 1) || gpu.setInstance(b, 0, math.identity4())) { return 26; }
+  unsafe(() => { if (!inspect(d.id, 65, 0)) { return 27; } });
+  if (!gpu.end(d)) { return 28; }
+  return 0;
+}
+
+fn run(d: gpu.Device, software: boolean): i32 {
+  const w = view.open("Other device", 128, 128, false);
+  if (w == null) { return 2; }
+  const other = gpu.create(w, software);
+  let result: i32 = 3;
+  if (other != null) {
+    result = exercise(d, other);
+    gpu.close(other);
+  }
+  view.close(w);
+  return result;
+}
+
+fn main(): i32 {
+  let software = true;
+  when (feature.hardware) { software = false; }
+  const w = view.open("Batch lifetime", 1024, 1024, false);
+  if (w == null) { return 1; }
+  const d = gpu.create(w, software);
+  if (d == null) { view.close(w); return 2; }
+  const result = run(d, software);
+  gpu.close(d);
+  view.close(w);
+  if (result != 0) { return result; }
+  unsafe(() => { if (!cleaned()) { return 29; } });
+  std.println("batch lifetime ok");
+  return 0;
+}

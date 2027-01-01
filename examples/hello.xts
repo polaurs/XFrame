@@ -1,0 +1,84 @@
+// The same draw function drives the visible example and its hidden smoke test.
+import { math, time } from "std";
+import * as view from "../src/window";
+import * as g from "../src/graphics";
+
+fn wave(c: g.Canvas, width: f32, height: f32, phase: f32): boolean {
+  const columns: u32 = 86;
+  const step = (width - 80) / (columns as f32);
+  const band = height - 174;
+  const middle = height * 0.5 + 4;
+  for (let i: u32 = 0; i < columns; i++) {
+    const t = (i as f32) / (columns as f32);
+    const x = 40 + t * (width - 80);
+    const envelope = math.sin(t * math.pi());
+    const drift = math.sin(phase + 8 * t) * 0.15;
+    const a = math.sin(t * 13 - 1.1 * phase);
+    const b = math.sin(t * 8 + 0.7 * phase + 1.4);
+    const h = 4 + band * envelope * (0.11 + 0.32 * a * a + 0.24 * b * b);
+    const y = middle + band * envelope * (drift + 0.10 * b);
+    const radius = step * 0.32;
+    if (!g.fill(c, x, middle - 1, 2, 2, 1, g.rgb(64, 74, 88))) { return false; }
+    const red = (64 + i * 2) as u8;
+    const green = (225 - i / 2) as u8;
+    if (!g.fill(c, x, y - h * 0.5, radius * 2, h, radius, g.rgb(red, green, 233))) { return false; }
+  }
+  return true;
+}
+
+fn scene(c: g.Canvas, w: f32, h: f32, phase: f32, paused: boolean): boolean {
+  const ink = g.rgb(240, 245, 250);
+  const dim = g.rgb(152, 169, 185);
+  const cyan = g.rgb(94, 226, 212);
+  if (w < 360 || h < 240) { return g.text(c, "XFrame", 12, 0, w, h, 18, cyan); }
+  if (!g.fill(c, 40, 34, 6, 18, 3, cyan)) { return false; }
+  if (!g.fill(c, 49, 28, 6, 30, 3, cyan)) { return false; }
+  if (!g.fill(c, 58, 37, 6, 12, 3, cyan)) { return false; }
+  if (!g.text(c, "XFrame", 76, 22, 150, 40, 24, ink)) { return false; }
+  if (!g.text(c, "动态波形", w - 107, 27, 74, 32, 16, dim)) { return false; }
+  if (!wave(c, w, h, phase)) { return false; }
+  if (!g.fill(c, 40, h - 81, w - 80, 1, 0, g.rgb(47, 58, 76))) { return false; }
+  if (!g.text(c, "Esc  退出", w - 108, h - 60, 75, 30, 14, dim)) { return false; }
+  if (paused) { return g.text(c, "已暂停    /    单击继续", 40, h - 60, 200, 30, 14, ink); }
+  return g.text(c, "动画中    /    单击暂停", 40, h - 60, 200, 30, 14, cyan);
+}
+
+fn run(w: view.Window, c: g.Canvas): i32 {
+  let phase: f32 = 0;
+  let paused = false;
+  let last = time.monotonicNanos();
+  let delay: u32 = 0;
+  while (view.wait(w, delay)) {
+    if (view.escapePressed(w)) { return 0; }
+    const now = time.monotonicNanos();
+    if (!paused && !view.minimized(w)) {
+      phase = (phase + ((now - last) as f32) * 0.0000009) % (math.pi() * 20);
+    }
+    last = now;
+    if (view.clicked(w)) { paused = !paused; }
+    delay = 16;
+    if (paused || view.minimized(w)) { delay = 160; }
+    if (view.minimized(w) || view.width(w) == 0 || view.height(w) == 0) { continue; }
+    if (!g.begin(c, g.rgb(14, 21, 34))) { return 3; }
+    const drawn = scene(c, view.width(w) as f32, view.height(w) as f32, phase, paused);
+    if (!g.end(c) || !drawn) { return 4; }
+    when (feature.smoke) {
+      std.println("hello frame ok");
+      return 0;
+    }
+  }
+  return 0;
+}
+
+fn main(): i32 {
+  let visible = true;
+  when (feature.smoke) { visible = false; }
+  const w = view.open("XFrame", 720, 400, visible);
+  if (w == null) { return 1; }
+  const c = g.create(w);
+  if (c == null) { view.close(w); return 2; }
+  const result = run(w, c);
+  g.close(c);
+  view.close(w);
+  return result;
+}

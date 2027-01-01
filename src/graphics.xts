@@ -1,0 +1,95 @@
+import * as view from "./window";
+when (target.windows && !feature.noBackend) {
+  import * as backend from "./win/graphics";
+} else {
+  import * as backend from "./unsupported";
+}
+
+export type Canvas = { readonly id: usize; readonly owner: usize; };
+
+export fn rgb(r: u8, g: u8, b: u8): u32 {
+  return ((r as u32) << 16) | ((g as u32) << 8) | (b as u32);
+}
+
+export fn create(w: view.Window): Canvas | null {
+  let id: usize = 0;
+  unsafe(() => { id = backend.create(backend.handle(w.id)); });
+  if (id == 0) { return null; }
+  return { id, owner: w.id };
+}
+
+export fn begin(c: Canvas, background: u32): boolean {
+  unsafe(() => { return backend.begin(c.id, backend.handle(c.owner), background); });
+}
+
+export fn fill(c: Canvas, x: f32, y: f32, width: f32, height: f32, radius: f32, color: u32): boolean {
+  unsafe(() => { return backend.fill(c.id, x, y, width, height, radius, color); });
+}
+
+export fn text(c: Canvas, value: string, x: f32, y: f32, width: f32, height: f32, size: f32, color: u32): boolean {
+  unsafe(() => { return backend.text(c.id, value, x, y, width, height, size, color); });
+}
+
+export fn end(c: Canvas): boolean {
+  unsafe(() => { return backend.end(c.id, backend.handle(c.owner)); });
+}
+
+export fn close(c: Canvas): void { unsafe(() => { backend.close(c.id); }); }
+
+
+export fn beginScale(c: Canvas, rgb: u32, alpha: f32, scale: f32): boolean {
+  unsafe(() => { return backend.beginScale(c.id, backend.handle(c.owner), rgb, alpha, scale); });
+}
+
+export fn clip(c: Canvas, x: f32, y: f32, width: f32, height: f32): boolean {
+  unsafe(() => { return backend.clip(c.id, x, y, width, height); });
+}
+
+export fn roundClip(c: Canvas, x: f32, y: f32, width: f32, height: f32, radius: f32): boolean {
+  unsafe(() => { return backend.roundClip(c.id, x, y, width, height, radius); });
+}
+
+export fn popClip(c: Canvas): boolean {
+  unsafe(() => { return backend.popClip(c.id); });
+}
+
+export fn rect(c: Canvas, x: f32, y: f32, width: f32, height: f32, radius: f32, stroke: f32, rgb: u32, alpha: f32): boolean {
+  unsafe(() => { return backend.rect(c.id, x, y, width, height, radius, stroke, rgb, alpha); });
+}
+
+export fn line(c: Canvas, x: f32, y: f32, x2: f32, y2: f32, stroke: f32, rgb: u32, alpha: f32): boolean {
+  unsafe(() => { return backend.line(c.id, x, y, x2, y2, stroke, rgb, alpha); });
+}
+
+export fn path(c: Canvas, xy: Slice<f32>, count: usize, closed: boolean, stroke: f32, rgb: u32, alpha: f32): boolean {
+  unsafe(() => { return backend.path(c.id, xy, count, closed, stroke, rgb, alpha); });
+}
+
+export fn oval(c: Canvas, x: f32, y: f32, rx: f32, ry: f32, stroke: f32, rgb: u32, alpha: f32): boolean {
+  unsafe(() => { return backend.oval(c.id, x, y, rx, ry, stroke, rgb, alpha); });
+}
+
+export fn gradient(c: Canvas, x: f32, y: f32, width: f32, height: f32, radius: f32, first: u32, last: u32, alpha: f32, radial: boolean): boolean {
+  unsafe(() => { return backend.gradient(c.id, x, y, width, height, radius, first, last, alpha, radial); });
+}
+
+// Style 64 selects the configured family. Empty name restores the default.
+export fn fontFamily(c: Canvas, name: string): boolean {
+  unsafe(() => { return backend.fontFamily(c.id, name); });
+}
+
+export fn measure(c: Canvas, value: string, size: f32, face: u32): f32 {
+  unsafe(() => { return backend.measure(c.id, value, size, face); });
+}
+
+export fn label(c: Canvas, value: string, x: f32, y: f32, width: f32, height: f32, size: f32, style: u32, rgb: u32, alpha: f32, highlight: u32, cursor: f32, scroll: f32): boolean {
+  unsafe(() => { return backend.label(c.id, value, x, y, width, height, size, style, rgb, alpha, highlight, cursor, scroll); });
+}
+
+export fn uploadBgra(c: Canvas, slot: u32, revision: usize, data: Ptr<u8>, bytes: usize, width: u32, height: u32): boolean {
+  unsafe(() => { return backend.uploadBgra(c.id, slot, revision, data, bytes, width, height); });
+}
+
+export fn image(c: Canvas, slot: u32, x: f32, y: f32, width: f32, height: f32, radius: f32, angle: f32, alpha: f32): boolean {
+  unsafe(() => { return backend.image(c.id, slot, x, y, width, height, radius, angle, alpha); });
+}

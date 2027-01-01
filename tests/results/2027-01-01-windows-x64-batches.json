@@ -1,0 +1,1917 @@
+{
+  "date": "2027-01-01",
+  "windows": "10.0.26300",
+  "cpu": "AMD Ryzen 9 9955HX 16-Core Processor",
+  "xframe": "0.2.0-dev",
+  "sourceSha256": {
+    "bench/batches.xts": "952a7c9318562b2352f4985360b84f4e101170fab067954c6066011eced1fb75",
+    "bench/batch_probe.c": "da3f7b76df1205ed9009ad3f02b2843c54640cca051bc86f8188904697ce383d",
+    "tests/batches.xts": "99a2efc2ad5847858a8fbd24a8a48e3692905d810f7f9588014e97d91b76de9b",
+    "bench/fill.xts": "726085f8e2a8f24c3c53cb5e1013d5b05f9015d0d8b337fb75ec6a1242a721d3",
+    "examples/tiles.xts": "de0bdede17ffa841595eedf51b753b90e5d60cce03393dbf1f0cc859f49f2ed4",
+    "tests/tiles_probe.c": "970289a1ae5d5fdbc7376b243ef685a15c59e53fe2be3e3599b00d9511cbb36b",
+    "bench/batches.py": "5021296a08161a6cc02fc5513f41079018fbb40c8bc83c19487aa2e57ecc4100",
+    "bench/samples.py": "ca0dec24e6a9edc2451aedc22623c257d9e27cdd90c4794795e767101169e1a3",
+    "bench/grid.xts": "b66e5313b1b1195585944a4e3634ebdea7a9730153881ed84b2c3f52d698ca3a",
+    "src/window.xts": "5e954600465d88fa0038b22d04ea6789880c102e86d8fa85ca50d6324fbc12b1",
+    "src/gpu.xts": "e75243bd66519c600a259f612a5a49cc3a343654efb34e6d91c9f7264afec146",
+    "src/win/gpu.xts": "2c706f2498412c43c198e4be95776d46bd0373a5270e22d94b162d9a40b9fbb2",
+    "src/win/gpu.c": "441e2c5d8798dbec91ae0711c8402d1d79f0c526a220aeb68230c2ff41297b3d",
+    "tests/gpu_probe.c": "af7567a05f53442aa31b0013560c32f4767f08d77ac15ed8adcb99c377db1627",
+    "tests/verify_gpu.py": "438d0981b6a74d4e8b0295426c0c1d0cf4c8b760e400cf082d8939bad0bb947e"
+  },
+  "compilers": {
+    "stage2": "e51eeef829f57d9b9133bb32972a0a420a45cd11607585ffb2714515de2913c2",
+    "stage3": "e51eeef829f57d9b9133bb32972a0a420a45cd11607585ffb2714515de2913c2"
+  },
+  "visibleControls": true,
+  "warpSanitizers": true,
+  "checks": {
+    "WARP": {
+      "adapter": "adapter WARP 1414:008c Microsoft Basic Render Driver",
+      "frames": 60,
+      "rgbaPixels": 62914560,
+      "trackedObjects": 8,
+      "retainedObjects": 0,
+      "tiles": {
+        "instancedSha256": "49181ac5a1326afa64e26f1c2aea20980820fb156423e3d827d090f3516b9f15",
+        "changedPixels": {
+          "individual": 10,
+          "merged": 0
+        }
+      }
+    },
+    "hardware": {
+      "adapter": "adapter hardware 10de:2f18 NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+      "frames": 60,
+      "rgbaPixels": 62914560,
+      "trackedObjects": 8,
+      "retainedObjects": 0,
+      "tiles": {
+        "instancedSha256": "61ceaaaa28f2c7e3243c843336bd1ce0562cb3ecb35daffc163ffc254765ab55",
+        "changedPixels": {
+          "individual": 15,
+          "merged": 0
+        }
+      }
+    }
+  },
+  "warpMemory": {
+    "stage2": {
+      "setupBytes": 1400,
+      "renderBytes": 0,
+      "gcCycles": 0
+    },
+    "stage3": {
+      "setupBytes": 1400,
+      "renderBytes": 0,
+      "gcCycles": 0
+    }
+  },
+  "timing": {
+    "stage": "stage2",
+    "trialCount": 5,
+    "warmup": 12,
+    "measured": 60,
+    "unit": "microseconds",
+    "p95": "nearest rank",
+    "cases": [
+      {
+        "count": 1,
+        "dynamic": false,
+        "mode": "individual",
+        "draws": 1,
+        "constantBytes": 64,
+        "streamBytes": 0,
+        "samples": 300,
+        "prepareUs": {
+          "median": 0.0,
+          "p95": 0.1,
+          "runMedians": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "submitUs": {
+          "median": 1.0,
+          "p95": 3.4,
+          "runMedians": [
+            1.3,
+            1.15,
+            1.4,
+            0.95,
+            0.8
+          ]
+        },
+        "cpuUs": {
+          "median": 1.1,
+          "p95": 3.5,
+          "runMedians": [
+            1.3,
+            1.15,
+            1.4,
+            1.0,
+            0.85
+          ]
+        },
+        "gpuUs": {
+          "median": 0.576,
+          "p95": 1.472,
+          "runMedians": [
+            0.576,
+            0.576,
+            0.608,
+            0.544,
+            0.576
+          ]
+        }
+      },
+      {
+        "count": 1,
+        "dynamic": false,
+        "mode": "merged",
+        "draws": 1,
+        "constantBytes": 64,
+        "streamBytes": 0,
+        "samples": 300,
+        "prepareUs": {
+          "median": 0.0,
+          "p95": 0.1,
+          "runMedians": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "submitUs": {
+          "median": 1.1,
+          "p95": 3.3,
+          "runMedians": [
+            1.35,
+            1.3,
+            1.25,
+            1.1,
+            0.8
+          ]
+        },
+        "cpuUs": {
+          "median": 1.1,
+          "p95": 3.4,
+          "runMedians": [
+            1.4,
+            1.3,
+            1.3,
+            1.1,
+            0.85
+          ]
+        },
+        "gpuUs": {
+          "median": 0.576,
+          "p95": 1.632,
+          "runMedians": [
+            0.576,
+            0.576,
+            0.576,
+            0.576,
+            0.576
+          ]
+        }
+      },
+      {
+        "count": 1,
+        "dynamic": false,
+        "mode": "instanced",
+        "draws": 1,
+        "constantBytes": 64,
+        "streamBytes": 0,
+        "samples": 300,
+        "prepareUs": {
+          "median": 0.0,
+          "p95": 0.1,
+          "runMedians": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "submitUs": {
+          "median": 1.15,
+          "p95": 3.9,
+          "runMedians": [
+            1.3,
+            1.1,
+            1.3,
+            1.3,
+            0.9
+          ]
+        },
+        "cpuUs": {
+          "median": 1.2,
+          "p95": 3.9,
+          "runMedians": [
+            1.35,
+            1.2,
+            1.3,
+            1.3,
+            0.9
+          ]
+        },
+        "gpuUs": {
+          "median": 0.576,
+          "p95": 1.824,
+          "runMedians": [
+            0.576,
+            0.576,
+            0.672,
+            0.576,
+            0.576
+          ]
+        }
+      },
+      {
+        "count": 1,
+        "dynamic": true,
+        "mode": "individual",
+        "draws": 1,
+        "constantBytes": 64,
+        "streamBytes": 0,
+        "samples": 300,
+        "prepareUs": {
+          "median": 0.2,
+          "p95": 0.3,
+          "runMedians": [
+            0.2,
+            0.2,
+            0.1,
+            0.2,
+            0.2
+          ]
+        },
+        "submitUs": {
+          "median": 1.3,
+          "p95": 3.1,
+          "runMedians": [
+            1.2,
+            1.4,
+            0.8,
+            1.35,
+            1.6
+          ]
+        },
+        "cpuUs": {
+          "median": 1.5,
+          "p95": 3.4,
+          "runMedians": [
+            1.3,
+            1.6,
+            1.0,
+            1.5,
+            1.8
+          ]
+        },
+        "gpuUs": {
+          "median": 0.576,
+          "p95": 1.536,
+          "runMedians": [
+            0.544,
+            0.576,
+            0.576,
+            0.576,
+            0.576
+          ]
+        }
+      },
+      {
+        "count": 1,
+        "dynamic": true,
+        "mode": "merged",
+        "draws": 1,
+        "constantBytes": 64,
+        "streamBytes": 120,
+        "samples": 300,
+        "prepareUs": {
+          "median": 0.2,
+          "p95": 0.4,
+          "runMedians": [
+            0.2,
+            0.2,
+            0.1,
+            0.2,
+            0.2
+          ]
+        },
+        "submitUs": {
+          "median": 2.2,
+          "p95": 4.4,
+          "runMedians": [
+            1.8,
+            2.5,
+            1.3,
+            2.2,
+            2.45
+          ]
+        },
+        "cpuUs": {
+          "median": 2.4,
+          "p95": 4.7,
+          "runMedians": [
+            1.9,
+            2.7,
+            1.45,
+            2.4,
+            2.65
+          ]
+        },
+        "gpuUs": {
+          "median": 1.184,
+          "p95": 4.704,
+          "runMedians": [
+            1.168,
+            1.104,
+            1.312,
+            1.024,
+            1.168
+          ]
+        }
+      },
+      {
+        "count": 1,
+        "dynamic": true,
+        "mode": "instanced",
+        "draws": 1,
+        "constantBytes": 64,
+        "streamBytes": 48,
+        "samples": 300,
+        "prepareUs": {
+          "median": 0.2,
+          "p95": 0.5,
+          "runMedians": [
+            0.2,
+            0.2,
+            0.2,
+            0.2,
+            0.2
+          ]
+        },
+        "submitUs": {
+          "median": 2.1,
+          "p95": 5.5,
+          "runMedians": [
+            1.9,
+            2.45,
+            1.5,
+            2.0,
+            2.7
+          ]
+        },
+        "cpuUs": {
+          "median": 2.3,
+          "p95": 6.0,
+          "runMedians": [
+            2.05,
+            2.7,
+            1.6,
+            2.15,
+            2.9
+          ]
+        },
+        "gpuUs": {
+          "median": 1.184,
+          "p95": 3.264,
+          "runMedians": [
+            1.136,
+            1.12,
+            1.28,
+            1.104,
+            1.264
+          ]
+        }
+      },
+      {
+        "count": 64,
+        "dynamic": false,
+        "mode": "individual",
+        "draws": 64,
+        "constantBytes": 4096,
+        "streamBytes": 0,
+        "samples": 300,
+        "prepareUs": {
+          "median": 0.0,
+          "p95": 0.1,
+          "runMedians": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "submitUs": {
+          "median": 4.3,
+          "p95": 8.8,
+          "runMedians": [
+            4.8,
+            4.4,
+            4.4,
+            3.4,
+            4.05
+          ]
+        },
+        "cpuUs": {
+          "median": 4.3,
+          "p95": 8.9,
+          "runMedians": [
+            4.85,
+            4.45,
+            4.4,
+            3.45,
+            4.1
+          ]
+        },
+        "gpuUs": {
+          "median": 1.632,
+          "p95": 4.768,
+          "runMedians": [
+            1.76,
+            1.648,
+            1.664,
+            1.568,
+            1.568
+          ]
+        }
+      },
+      {
+        "count": 64,
+        "dynamic": false,
+        "mode": "merged",
+        "draws": 1,
+        "constantBytes": 64,
+        "streamBytes": 0,
+        "samples": 300,
+        "prepareUs": {
+          "median": 0.0,
+          "p95": 0.1,
+          "runMedians": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "submitUs": {
+          "median": 0.9,
+          "p95": 3.3,
+          "runMedians": [
+            0.95,
+            0.7,
+            0.95,
+            0.75,
+            0.95
+          ]
+        },
+        "cpuUs": {
+          "median": 0.9,
+          "p95": 3.4,
+          "runMedians": [
+            1.05,
+            0.7,
+            1.0,
+            0.75,
+            1.05
+          ]
+        },
+        "gpuUs": {
+          "median": 0.64,
+          "p95": 1.632,
+          "runMedians": [
+            0.672,
+            0.608,
+            0.704,
+            0.608,
+            0.608
+          ]
+        }
+      },
+      {
+        "count": 64,
+        "dynamic": false,
+        "mode": "instanced",
+        "draws": 1,
+        "constantBytes": 64,
+        "streamBytes": 0,
+        "samples": 300,
+        "prepareUs": {
+          "median": 0.0,
+          "p95": 0.1,
+          "runMedians": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "submitUs": {
+          "median": 0.9,
+          "p95": 3.6,
+          "runMedians": [
+            1.2,
+            0.9,
+            1.0,
+            0.8,
+            1.0
+          ]
+        },
+        "cpuUs": {
+          "median": 1.0,
+          "p95": 3.7,
+          "runMedians": [
+            1.2,
+            0.95,
+            1.05,
+            0.85,
+            1.05
+          ]
+        },
+        "gpuUs": {
+          "median": 0.768,
+          "p95": 1.92,
+          "runMedians": [
+            0.784,
+            0.768,
+            0.832,
+            0.736,
+            0.768
+          ]
+        }
+      },
+      {
+        "count": 64,
+        "dynamic": true,
+        "mode": "individual",
+        "draws": 64,
+        "constantBytes": 4096,
+        "streamBytes": 0,
+        "samples": 300,
+        "prepareUs": {
+          "median": 1.2,
+          "p95": 2.9,
+          "runMedians": [
+            1.2,
+            1.1,
+            1.3,
+            1.3,
+            1.1
+          ]
+        },
+        "submitUs": {
+          "median": 4.9,
+          "p95": 12.2,
+          "runMedians": [
+            4.35,
+            4.5,
+            5.0,
+            6.6,
+            4.8
+          ]
+        },
+        "cpuUs": {
+          "median": 6.2,
+          "p95": 14.9,
+          "runMedians": [
+            5.75,
+            5.65,
+            6.55,
+            7.9,
+            6.0
+          ]
+        },
+        "gpuUs": {
+          "median": 1.92,
+          "p95": 4.8,
+          "runMedians": [
+            1.824,
+            1.856,
+            1.936,
+            2.176,
+            1.888
+          ]
+        }
+      },
+      {
+        "count": 64,
+        "dynamic": true,
+        "mode": "merged",
+        "draws": 1,
+        "constantBytes": 64,
+        "streamBytes": 7680,
+        "samples": 300,
+        "prepareUs": {
+          "median": 1.2,
+          "p95": 2.5,
+          "runMedians": [
+            1.2,
+            1.1,
+            1.3,
+            1.2,
+            1.1
+          ]
+        },
+        "submitUs": {
+          "median": 3.1,
+          "p95": 7.3,
+          "runMedians": [
+            3.0,
+            2.9,
+            3.35,
+            3.3,
+            2.9
+          ]
+        },
+        "cpuUs": {
+          "median": 4.3,
+          "p95": 10.6,
+          "runMedians": [
+            4.1,
+            4.15,
+            4.6,
+            4.55,
+            4.0
+          ]
+        },
+        "gpuUs": {
+          "median": 2.208,
+          "p95": 5.472,
+          "runMedians": [
+            1.84,
+            2.176,
+            2.272,
+            2.4,
+            2.096
+          ]
+        }
+      },
+      {
+        "count": 64,
+        "dynamic": true,
+        "mode": "instanced",
+        "draws": 1,
+        "constantBytes": 64,
+        "streamBytes": 3072,
+        "samples": 300,
+        "prepareUs": {
+          "median": 1.2,
+          "p95": 2.8,
+          "runMedians": [
+            1.2,
+            1.2,
+            1.3,
+            1.3,
+            1.0
+          ]
+        },
+        "submitUs": {
+          "median": 2.4,
+          "p95": 6.3,
+          "runMedians": [
+            2.05,
+            2.4,
+            2.5,
+            2.7,
+            1.75
+          ]
+        },
+        "cpuUs": {
+          "median": 3.6,
+          "p95": 8.8,
+          "runMedians": [
+            3.15,
+            3.5,
+            3.8,
+            4.1,
+            2.8
+          ]
+        },
+        "gpuUs": {
+          "median": 1.92,
+          "p95": 4.992,
+          "runMedians": [
+            1.488,
+            1.936,
+            1.696,
+            2.08,
+            1.968
+          ]
+        }
+      },
+      {
+        "count": 1024,
+        "dynamic": false,
+        "mode": "individual",
+        "draws": 1024,
+        "constantBytes": 65536,
+        "streamBytes": 0,
+        "samples": 300,
+        "prepareUs": {
+          "median": 0.0,
+          "p95": 0.1,
+          "runMedians": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "submitUs": {
+          "median": 43.95,
+          "p95": 91.9,
+          "runMedians": [
+            42.65,
+            44.95,
+            45.9,
+            38.3,
+            45.5
+          ]
+        },
+        "cpuUs": {
+          "median": 43.95,
+          "p95": 92.0,
+          "runMedians": [
+            42.65,
+            45.0,
+            45.9,
+            38.3,
+            45.55
+          ]
+        },
+        "gpuUs": {
+          "median": 21.424,
+          "p95": 25.152,
+          "runMedians": [
+            21.744,
+            21.344,
+            21.584,
+            21.312,
+            21.536
+          ]
+        }
+      },
+      {
+        "count": 1024,
+        "dynamic": false,
+        "mode": "merged",
+        "draws": 1,
+        "constantBytes": 64,
+        "streamBytes": 0,
+        "samples": 300,
+        "prepareUs": {
+          "median": 0.0,
+          "p95": 0.1,
+          "runMedians": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "submitUs": {
+          "median": 0.9,
+          "p95": 2.6,
+          "runMedians": [
+            0.8,
+            0.9,
+            0.8,
+            1.4,
+            0.8
+          ]
+        },
+        "cpuUs": {
+          "median": 0.9,
+          "p95": 2.6,
+          "runMedians": [
+            0.8,
+            0.9,
+            0.8,
+            1.4,
+            0.8
+          ]
+        },
+        "gpuUs": {
+          "median": 1.504,
+          "p95": 2.688,
+          "runMedians": [
+            1.408,
+            1.504,
+            1.472,
+            1.6,
+            1.52
+          ]
+        }
+      },
+      {
+        "count": 1024,
+        "dynamic": false,
+        "mode": "instanced",
+        "draws": 1,
+        "constantBytes": 64,
+        "streamBytes": 0,
+        "samples": 300,
+        "prepareUs": {
+          "median": 0.0,
+          "p95": 0.1,
+          "runMedians": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "submitUs": {
+          "median": 1.0,
+          "p95": 2.7,
+          "runMedians": [
+            0.8,
+            0.95,
+            1.0,
+            1.4,
+            0.9
+          ]
+        },
+        "cpuUs": {
+          "median": 1.0,
+          "p95": 2.8,
+          "runMedians": [
+            0.9,
+            1.0,
+            1.0,
+            1.4,
+            0.9
+          ]
+        },
+        "gpuUs": {
+          "median": 1.728,
+          "p95": 2.816,
+          "runMedians": [
+            1.568,
+            1.664,
+            1.664,
+            1.856,
+            1.648
+          ]
+        }
+      },
+      {
+        "count": 1024,
+        "dynamic": true,
+        "mode": "individual",
+        "draws": 1024,
+        "constantBytes": 65536,
+        "streamBytes": 0,
+        "samples": 300,
+        "prepareUs": {
+          "median": 14.35,
+          "p95": 33.1,
+          "runMedians": [
+            13.25,
+            13.15,
+            14.9,
+            14.7,
+            14.8
+          ]
+        },
+        "submitUs": {
+          "median": 38.65,
+          "p95": 64.6,
+          "runMedians": [
+            38.15,
+            39.6,
+            39.25,
+            39.45,
+            37.85
+          ]
+        },
+        "cpuUs": {
+          "median": 52.95,
+          "p95": 104.5,
+          "runMedians": [
+            51.4,
+            52.3,
+            53.8,
+            53.1,
+            52.55
+          ]
+        },
+        "gpuUs": {
+          "median": 21.376,
+          "p95": 25.728,
+          "runMedians": [
+            21.6,
+            21.312,
+            21.568,
+            21.296,
+            21.344
+          ]
+        }
+      },
+      {
+        "count": 1024,
+        "dynamic": true,
+        "mode": "merged",
+        "draws": 1,
+        "constantBytes": 64,
+        "streamBytes": 122880,
+        "samples": 300,
+        "prepareUs": {
+          "median": 14.65,
+          "p95": 30.2,
+          "runMedians": [
+            14.8,
+            13.2,
+            14.75,
+            14.65,
+            14.9
+          ]
+        },
+        "submitUs": {
+          "median": 12.5,
+          "p95": 27.9,
+          "runMedians": [
+            12.8,
+            11.95,
+            12.9,
+            12.5,
+            11.9
+          ]
+        },
+        "cpuUs": {
+          "median": 26.6,
+          "p95": 57.7,
+          "runMedians": [
+            27.55,
+            24.45,
+            27.5,
+            26.9,
+            26.4
+          ]
+        },
+        "gpuUs": {
+          "median": 16.8,
+          "p95": 17.504,
+          "runMedians": [
+            16.832,
+            16.8,
+            16.944,
+            16.832,
+            16.656
+          ]
+        }
+      },
+      {
+        "count": 1024,
+        "dynamic": true,
+        "mode": "instanced",
+        "draws": 1,
+        "constantBytes": 64,
+        "streamBytes": 49152,
+        "samples": 300,
+        "prepareUs": {
+          "median": 14.6,
+          "p95": 33.8,
+          "runMedians": [
+            14.45,
+            13.3,
+            14.7,
+            14.8,
+            14.9
+          ]
+        },
+        "submitUs": {
+          "median": 3.3,
+          "p95": 7.6,
+          "runMedians": [
+            3.8,
+            3.3,
+            3.45,
+            3.35,
+            3.2
+          ]
+        },
+        "cpuUs": {
+          "median": 17.9,
+          "p95": 40.2,
+          "runMedians": [
+            18.55,
+            16.8,
+            18.25,
+            18.2,
+            17.8
+          ]
+        },
+        "gpuUs": {
+          "median": 7.68,
+          "p95": 8.992,
+          "runMedians": [
+            7.68,
+            7.68,
+            7.824,
+            7.696,
+            7.616
+          ]
+        }
+      },
+      {
+        "count": 4096,
+        "dynamic": false,
+        "mode": "individual",
+        "draws": 4096,
+        "constantBytes": 262144,
+        "streamBytes": 0,
+        "samples": 300,
+        "prepareUs": {
+          "median": 0.0,
+          "p95": 0.1,
+          "runMedians": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "submitUs": {
+          "median": 160.55,
+          "p95": 348.4,
+          "runMedians": [
+            148.4,
+            159.3,
+            176.15,
+            204.6,
+            153.85
+          ]
+        },
+        "cpuUs": {
+          "median": 160.55,
+          "p95": 348.5,
+          "runMedians": [
+            148.5,
+            159.35,
+            176.15,
+            204.7,
+            153.85
+          ]
+        },
+        "gpuUs": {
+          "median": 91.648,
+          "p95": 95.424,
+          "runMedians": [
+            91.632,
+            91.536,
+            92.016,
+            91.52,
+            91.552
+          ]
+        }
+      },
+      {
+        "count": 4096,
+        "dynamic": false,
+        "mode": "merged",
+        "draws": 1,
+        "constantBytes": 64,
+        "streamBytes": 0,
+        "samples": 300,
+        "prepareUs": {
+          "median": 0.0,
+          "p95": 0.1,
+          "runMedians": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "submitUs": {
+          "median": 1.3,
+          "p95": 3.5,
+          "runMedians": [
+            1.35,
+            1.35,
+            1.25,
+            1.2,
+            1.45
+          ]
+        },
+        "cpuUs": {
+          "median": 1.35,
+          "p95": 3.6,
+          "runMedians": [
+            1.4,
+            1.4,
+            1.25,
+            1.2,
+            1.5
+          ]
+        },
+        "gpuUs": {
+          "median": 3.584,
+          "p95": 4.512,
+          "runMedians": [
+            3.52,
+            3.6,
+            3.616,
+            3.552,
+            3.584
+          ]
+        }
+      },
+      {
+        "count": 4096,
+        "dynamic": false,
+        "mode": "instanced",
+        "draws": 1,
+        "constantBytes": 64,
+        "streamBytes": 0,
+        "samples": 300,
+        "prepareUs": {
+          "median": 0.0,
+          "p95": 0.1,
+          "runMedians": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "submitUs": {
+          "median": 1.3,
+          "p95": 3.6,
+          "runMedians": [
+            1.4,
+            1.5,
+            1.4,
+            1.1,
+            1.2
+          ]
+        },
+        "cpuUs": {
+          "median": 1.3,
+          "p95": 3.7,
+          "runMedians": [
+            1.45,
+            1.5,
+            1.4,
+            1.2,
+            1.25
+          ]
+        },
+        "gpuUs": {
+          "median": 4.112,
+          "p95": 4.832,
+          "runMedians": [
+            4.224,
+            4.064,
+            4.096,
+            4.048,
+            4.128
+          ]
+        }
+      },
+      {
+        "count": 4096,
+        "dynamic": true,
+        "mode": "individual",
+        "draws": 4096,
+        "constantBytes": 262144,
+        "streamBytes": 0,
+        "samples": 300,
+        "prepareUs": {
+          "median": 60.5,
+          "p95": 132.5,
+          "runMedians": [
+            56.0,
+            61.75,
+            63.65,
+            60.7,
+            60.0
+          ]
+        },
+        "submitUs": {
+          "median": 175.95,
+          "p95": 281.6,
+          "runMedians": [
+            162.3,
+            191.9,
+            165.75,
+            203.3,
+            162.85
+          ]
+        },
+        "cpuUs": {
+          "median": 240.9,
+          "p95": 408.2,
+          "runMedians": [
+            223.05,
+            251.75,
+            232.15,
+            264.6,
+            222.35
+          ]
+        },
+        "gpuUs": {
+          "median": 91.52,
+          "p95": 93.824,
+          "runMedians": [
+            91.52,
+            91.456,
+            91.552,
+            91.68,
+            91.408
+          ]
+        }
+      },
+      {
+        "count": 4096,
+        "dynamic": true,
+        "mode": "merged",
+        "draws": 1,
+        "constantBytes": 64,
+        "streamBytes": 491520,
+        "samples": 300,
+        "prepareUs": {
+          "median": 60.9,
+          "p95": 120.6,
+          "runMedians": [
+            57.75,
+            61.85,
+            65.8,
+            60.95,
+            59.0
+          ]
+        },
+        "submitUs": {
+          "median": 45.6,
+          "p95": 70.7,
+          "runMedians": [
+            44.1,
+            46.0,
+            51.1,
+            46.6,
+            42.6
+          ]
+        },
+        "cpuUs": {
+          "median": 107.05,
+          "p95": 178.4,
+          "runMedians": [
+            101.8,
+            109.4,
+            116.85,
+            107.5,
+            101.0
+          ]
+        },
+        "gpuUs": {
+          "median": 63.776,
+          "p95": 66.56,
+          "runMedians": [
+            63.808,
+            63.904,
+            63.776,
+            63.616,
+            63.632
+          ]
+        }
+      },
+      {
+        "count": 4096,
+        "dynamic": true,
+        "mode": "instanced",
+        "draws": 1,
+        "constantBytes": 64,
+        "streamBytes": 196608,
+        "samples": 300,
+        "prepareUs": {
+          "median": 60.15,
+          "p95": 132.3,
+          "runMedians": [
+            56.8,
+            60.9,
+            66.45,
+            60.55,
+            59.95
+          ]
+        },
+        "submitUs": {
+          "median": 9.7,
+          "p95": 14.3,
+          "runMedians": [
+            9.5,
+            9.7,
+            9.75,
+            9.0,
+            11.4
+          ]
+        },
+        "cpuUs": {
+          "median": 70.3,
+          "p95": 144.6,
+          "runMedians": [
+            66.2,
+            70.8,
+            76.3,
+            69.2,
+            71.95
+          ]
+        },
+        "gpuUs": {
+          "median": 26.88,
+          "p95": 27.712,
+          "runMedians": [
+            26.848,
+            26.976,
+            26.976,
+            26.88,
+            26.816
+          ]
+        }
+      },
+      {
+        "count": 16384,
+        "dynamic": false,
+        "mode": "individual",
+        "draws": 16384,
+        "constantBytes": 1048576,
+        "streamBytes": 0,
+        "samples": 300,
+        "prepareUs": {
+          "median": 0.0,
+          "p95": 0.1,
+          "runMedians": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "submitUs": {
+          "median": 711.45,
+          "p95": 1117.3,
+          "runMedians": [
+            666.45,
+            686.1,
+            829.95,
+            723.15,
+            667.4
+          ]
+        },
+        "cpuUs": {
+          "median": 711.55,
+          "p95": 1117.3,
+          "runMedians": [
+            666.55,
+            686.1,
+            829.95,
+            723.15,
+            667.5
+          ]
+        },
+        "gpuUs": {
+          "median": 595.68,
+          "p95": 1069.824,
+          "runMedians": [
+            547.168,
+            595.472,
+            647.232,
+            636.736,
+            547.584
+          ]
+        }
+      },
+      {
+        "count": 16384,
+        "dynamic": false,
+        "mode": "merged",
+        "draws": 1,
+        "constantBytes": 64,
+        "streamBytes": 0,
+        "samples": 300,
+        "prepareUs": {
+          "median": 0.0,
+          "p95": 0.1,
+          "runMedians": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "submitUs": {
+          "median": 1.4,
+          "p95": 3.6,
+          "runMedians": [
+            1.4,
+            1.3,
+            1.5,
+            1.4,
+            1.4
+          ]
+        },
+        "cpuUs": {
+          "median": 1.4,
+          "p95": 3.7,
+          "runMedians": [
+            1.4,
+            1.4,
+            1.6,
+            1.4,
+            1.4
+          ]
+        },
+        "gpuUs": {
+          "median": 11.52,
+          "p95": 11.872,
+          "runMedians": [
+            11.52,
+            11.552,
+            11.584,
+            11.456,
+            11.52
+          ]
+        }
+      },
+      {
+        "count": 16384,
+        "dynamic": false,
+        "mode": "instanced",
+        "draws": 1,
+        "constantBytes": 64,
+        "streamBytes": 0,
+        "samples": 300,
+        "prepareUs": {
+          "median": 0.0,
+          "p95": 0.1,
+          "runMedians": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "submitUs": {
+          "median": 1.4,
+          "p95": 3.7,
+          "runMedians": [
+            1.3,
+            1.3,
+            1.6,
+            1.4,
+            1.2
+          ]
+        },
+        "cpuUs": {
+          "median": 1.4,
+          "p95": 3.8,
+          "runMedians": [
+            1.35,
+            1.35,
+            1.6,
+            1.45,
+            1.25
+          ]
+        },
+        "gpuUs": {
+          "median": 15.008,
+          "p95": 15.52,
+          "runMedians": [
+            15.024,
+            15.008,
+            15.04,
+            15.024,
+            15.008
+          ]
+        }
+      },
+      {
+        "count": 16384,
+        "dynamic": true,
+        "mode": "individual",
+        "draws": 16384,
+        "constantBytes": 1048576,
+        "streamBytes": 0,
+        "samples": 300,
+        "prepareUs": {
+          "median": 242.95,
+          "p95": 487.7,
+          "runMedians": [
+            250.0,
+            231.15,
+            247.85,
+            238.8,
+            235.75
+          ]
+        },
+        "submitUs": {
+          "median": 725.2,
+          "p95": 1025.6,
+          "runMedians": [
+            821.7,
+            657.5,
+            711.7,
+            725.85,
+            713.3
+          ]
+        },
+        "cpuUs": {
+          "median": 996.3,
+          "p95": 1361.9,
+          "runMedians": [
+            1097.15,
+            911.0,
+            974.85,
+            1056.7,
+            952.25
+          ]
+        },
+        "gpuUs": {
+          "median": 601.888,
+          "p95": 972.192,
+          "runMedians": [
+            672.672,
+            578.288,
+            576.08,
+            562.688,
+            604.752
+          ]
+        }
+      },
+      {
+        "count": 16384,
+        "dynamic": true,
+        "mode": "merged",
+        "draws": 1,
+        "constantBytes": 64,
+        "streamBytes": 1966080,
+        "samples": 300,
+        "prepareUs": {
+          "median": 242.7,
+          "p95": 532.6,
+          "runMedians": [
+            244.9,
+            236.85,
+            250.65,
+            238.45,
+            242.85
+          ]
+        },
+        "submitUs": {
+          "median": 178.25,
+          "p95": 243.4,
+          "runMedians": [
+            179.7,
+            170.35,
+            181.1,
+            178.95,
+            176.7
+          ]
+        },
+        "cpuUs": {
+          "median": 426.3,
+          "p95": 763.2,
+          "runMedians": [
+            431.45,
+            416.45,
+            436.1,
+            421.9,
+            424.6
+          ]
+        },
+        "gpuUs": {
+          "median": 252.24,
+          "p95": 257.792,
+          "runMedians": [
+            252.08,
+            252.208,
+            252.256,
+            252.176,
+            252.576
+          ]
+        }
+      },
+      {
+        "count": 16384,
+        "dynamic": true,
+        "mode": "instanced",
+        "draws": 1,
+        "constantBytes": 64,
+        "streamBytes": 786432,
+        "samples": 300,
+        "prepareUs": {
+          "median": 241.0,
+          "p95": 513.8,
+          "runMedians": [
+            244.6,
+            241.35,
+            240.3,
+            240.75,
+            232.15
+          ]
+        },
+        "submitUs": {
+          "median": 37.6,
+          "p95": 55.9,
+          "runMedians": [
+            34.15,
+            36.25,
+            38.7,
+            36.25,
+            43.05
+          ]
+        },
+        "cpuUs": {
+          "median": 279.05,
+          "p95": 558.6,
+          "runMedians": [
+            280.5,
+            280.3,
+            277.95,
+            275.45,
+            280.85
+          ]
+        },
+        "gpuUs": {
+          "median": 100.544,
+          "p95": 103.904,
+          "runMedians": [
+            100.464,
+            100.576,
+            100.432,
+            100.672,
+            100.672
+          ]
+        }
+      }
+    ]
+  },
+  "fill": {
+    "stage2": {
+      "closure": "stack",
+      "gcCycles": 0,
+      "memory": [
+        {
+          "rss": 12374016,
+          "peakRss": 19062784,
+          "heapUsed": 0,
+          "heapCapacity": 0,
+          "allocatedBytes": 0,
+          "objectAllocations": 0
+        },
+        {
+          "rss": 12075008,
+          "peakRss": 18763776,
+          "heapUsed": 0,
+          "heapCapacity": 0,
+          "allocatedBytes": 0,
+          "objectAllocations": 0
+        },
+        {
+          "rss": 12075008,
+          "peakRss": 18767872,
+          "heapUsed": 0,
+          "heapCapacity": 0,
+          "allocatedBytes": 0,
+          "objectAllocations": 0
+        },
+        {
+          "rss": 12079104,
+          "peakRss": 18767872,
+          "heapUsed": 0,
+          "heapCapacity": 0,
+          "allocatedBytes": 0,
+          "objectAllocations": 0
+        },
+        {
+          "rss": 12062720,
+          "peakRss": 18759680,
+          "heapUsed": 0,
+          "heapCapacity": 0,
+          "allocatedBytes": 0,
+          "objectAllocations": 0
+        }
+      ],
+      "cases": [
+        {
+          "count": 1024,
+          "pairs": 600,
+          "directUs": {
+            "median": 14.4,
+            "p95": 16.9
+          },
+          "callbackUs": {
+            "median": 14.2,
+            "p95": 16.8
+          },
+          "columnsUs": {
+            "median": 14.2,
+            "p95": 16.9
+          },
+          "callbackOverDirect": {
+            "median": 0.987055,
+            "p95": 1.067164
+          },
+          "columnsOverCallback": {
+            "median": 1.0,
+            "p95": 1.095238
+          }
+        },
+        {
+          "count": 4096,
+          "pairs": 600,
+          "directUs": {
+            "median": 59.15,
+            "p95": 68.7
+          },
+          "callbackUs": {
+            "median": 57.9,
+            "p95": 67.8
+          },
+          "columnsUs": {
+            "median": 58.3,
+            "p95": 67.9
+          },
+          "callbackOverDirect": {
+            "median": 0.984402,
+            "p95": 1.102837
+          },
+          "columnsOverCallback": {
+            "median": 0.998209,
+            "p95": 1.103918
+          }
+        },
+        {
+          "count": 16384,
+          "pairs": 600,
+          "directUs": {
+            "median": 251.9,
+            "p95": 275.7
+          },
+          "callbackUs": {
+            "median": 247.9,
+            "p95": 272.9
+          },
+          "columnsUs": {
+            "median": 245.95,
+            "p95": 274.5
+          },
+          "callbackOverDirect": {
+            "median": 0.981437,
+            "p95": 1.097083
+          },
+          "columnsOverCallback": {
+            "median": 1.002567,
+            "p95": 1.123786
+          }
+        }
+      ]
+    },
+    "stage3": {
+      "closure": "stack",
+      "gcCycles": 0,
+      "memory": [
+        {
+          "rss": 12390400,
+          "peakRss": 19079168,
+          "heapUsed": 0,
+          "heapCapacity": 0,
+          "allocatedBytes": 0,
+          "objectAllocations": 0
+        },
+        {
+          "rss": 12111872,
+          "peakRss": 18792448,
+          "heapUsed": 0,
+          "heapCapacity": 0,
+          "allocatedBytes": 0,
+          "objectAllocations": 0
+        },
+        {
+          "rss": 12115968,
+          "peakRss": 18788352,
+          "heapUsed": 0,
+          "heapCapacity": 0,
+          "allocatedBytes": 0,
+          "objectAllocations": 0
+        },
+        {
+          "rss": 12107776,
+          "peakRss": 18788352,
+          "heapUsed": 0,
+          "heapCapacity": 0,
+          "allocatedBytes": 0,
+          "objectAllocations": 0
+        },
+        {
+          "rss": 12103680,
+          "peakRss": 18780160,
+          "heapUsed": 0,
+          "heapCapacity": 0,
+          "allocatedBytes": 0,
+          "objectAllocations": 0
+        }
+      ],
+      "cases": [
+        {
+          "count": 1024,
+          "pairs": 600,
+          "directUs": {
+            "median": 26.9,
+            "p95": 31.5
+          },
+          "callbackUs": {
+            "median": 27.6,
+            "p95": 32.7
+          },
+          "columnsUs": {
+            "median": 18.5,
+            "p95": 22.5
+          },
+          "callbackOverDirect": {
+            "median": 1.024896,
+            "p95": 1.105263
+          },
+          "columnsOverCallback": {
+            "median": 0.665582,
+            "p95": 0.735593
+          }
+        },
+        {
+          "count": 4096,
+          "pairs": 600,
+          "directUs": {
+            "median": 114.7,
+            "p95": 127.6
+          },
+          "callbackUs": {
+            "median": 118.2,
+            "p95": 128.3
+          },
+          "columnsUs": {
+            "median": 80.2,
+            "p95": 89.2
+          },
+          "callbackOverDirect": {
+            "median": 1.023907,
+            "p95": 1.140017
+          },
+          "columnsOverCallback": {
+            "median": 0.673911,
+            "p95": 0.738617
+          }
+        },
+        {
+          "count": 16384,
+          "pairs": 600,
+          "directUs": {
+            "median": 468.75,
+            "p95": 523.6
+          },
+          "callbackUs": {
+            "median": 480.85,
+            "p95": 529.6
+          },
+          "columnsUs": {
+            "median": 327.95,
+            "p95": 356.9
+          },
+          "callbackOverDirect": {
+            "median": 1.024427,
+            "p95": 1.082511
+          },
+          "columnsOverCallback": {
+            "median": 0.677164,
+            "p95": 0.731489
+          }
+        }
+      ]
+    }
+  },
+  "raw": {
+    "file": "2027-01-01-windows-x64-batches.samples.json",
+    "sha256": "b25ffecb5dad0beaa96c65a94b0d71833c32d9cfd13f444a19e0ee7f4b9bb40d"
+  }
+}

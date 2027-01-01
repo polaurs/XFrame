@@ -1,0 +1,11 @@
+import * as view from "../src/window";
+import * as g from "../src/graphics";
+
+fn main(): i32 {
+  if (view.available() || view.open("unavailable", 160, 90, false) != null) { return 1; }
+  const invalid: view.Window = { id: 0 };
+  if (g.create(invalid) != null) { return 2; }
+  if (g.rgb(17, 34, 51) != 1122867) { return 3; }
+  std.println("no backend ok");
+  return 0;
+}

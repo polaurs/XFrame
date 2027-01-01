@@ -1,0 +1,28 @@
+// Independent renderers can coexist in one program on separate windows.
+import * as view from "../src/window";
+import * as g from "../src/graphics";
+import * as gpu from "../src/gpu";
+
+fn main(): i32 {
+  const a = view.open("Canvas", 160, 96, false);
+  if (a == null) { return 1; }
+  const b = view.open("GPU", 160, 96, false);
+  if (b == null) { view.close(a); return 2; }
+  let ok = false;
+  const c = g.create(a);
+  if (c != null) {
+    const d = gpu.create(b, true);
+    if (d != null) {
+      const color = g.rgb(23, 59, 118);
+      ok = g.begin(c, color) && gpu.begin(d, color) && g.end(c) && gpu.end(d);
+      gpu.close(d);
+      ok = ok && g.begin(c, 0) && g.end(c);
+    }
+    g.close(c);
+  }
+  view.close(b);
+  view.close(a);
+  if (!ok) { return 3; }
+  std.println("canvas and gpu ok");
+  return 0;
+}

@@ -1,0 +1,169 @@
+// Single-threaded devices borrow a window. All uploads copy their input before returning.
+import * as math from "math";
+import * as strings from "strings";
+import * as view from "./window";
+when (target.windows && !feature.noBackend) {
+  import * as backend from "./win/gpu";
+} else {
+  import * as backend from "./gpuUnsupported";
+}
+
+export type Device = { readonly id: usize; readonly owner: usize; };
+export type VertexBuffer = { readonly bufferId: usize; };
+export type Shader = { readonly shaderId: usize; };
+export type Texture = { readonly textureId: usize; };
+export type Batch = { readonly batchId: usize; readonly device: Device; readonly capacity: u32; };
+export type BatchModes = { readonly individual: u32; readonly merged: u32; readonly instanced: u32; };
+
+export fn batchModes(): BatchModes { return { individual: 0, merged: 1, instanced: 2 }; }
+
+// Select one driver explicitly. An unavailable driver never falls back silently.
+export fn create(w: view.Window, software: boolean): Device | null {
+  let id: usize = 0;
+  unsafe(() => { id = backend.create(backend.handle(w.id), software); });
+  if (id == 0) { return null; }
+  return { id, owner: w.id };
+}
+
+// The input is a triangle list with five floats per vertex (x, y, z, u, v).
+export fn createVertexBuffer(d: Device, data: Slice<f32>): VertexBuffer | null {
+  let bufferId: usize = 0;
+  unsafe(() => { bufferId = backend.vertices(d.id, backend.handle(d.owner), 0, data); });
+  if (bufferId == 0) { return null; }
+  return { bufferId };
+}
+
+export fn updateVertexBuffer(d: Device, b: VertexBuffer, data: Slice<f32>): boolean {
+  if (b.bufferId == 0) { return false; }
+  unsafe(() => { return backend.vertices(d.id, backend.handle(d.owner), b.bufferId, data) != 0; });
+}
+
+// A batch owns its mesh and a fixed-capacity list of affine models. Slots are
+// initialized in order, then may be overwritten individually.
+export fn createBatch(d: Device, data: Slice<f32>, capacity: u32): Batch | null {
+  let batchId: usize = 0;
+  unsafe(() => { batchId = backend.batch(d.id, backend.handle(d.owner), data, capacity); });
+  if (batchId == 0) { return null; }
+  return { batchId, device: d, capacity };
+}
+
+// Centered on the origin. Scaling by (x, y, 1) gives a 2x by 2y sprite.
+export fn createQuadBatch(d: Device, capacity: u32): Batch | null {
+  const quad: Array<f32, 30> = [
+  -1, 1, 0, 0, 0, 1, 1, 0, 1, 0, -1, -1, 0, 0, 1,
+  -1, -1, 0, 0, 1, 1, 1, 0, 1, 0, 1, -1, 0, 1, 1
+  ];
+  return createBatch(d, quad, capacity);
+}
+
+export fn setInstance(b: Batch, index: u32, transform: math.Mat4): boolean {
+  let m = transform;
+  unsafe(() => {
+    return backend.setInstance(b.device.id, backend.handle(b.device.owner), b.batchId, index, addressOf(m) as Ptr<u8>, sizeOf(m));
+  });
+}
+
+// Stop at the first rejected matrix, as with sequential setInstance calls.
+export fn fillInstances(b: Batch, count: u32, model: (index: u32) => math.Mat4): boolean {
+  if (count > b.capacity) { return false; }
+  for (let i: u32 = 0; i < count; i++) {
+    if (!setInstance(b, i, model(i))) { return false; }
+  }
+  return true;
+}
+
+// The Windows backend accepts one HLSL source with vertexMain and pixelMain.
+fn program(d: Device, source: string, instanced: boolean): Shader | null {
+  let shaderId: usize = 0;
+  unsafe(() => { shaderId = backend.shader(d.id, backend.handle(d.owner), 0, source, instanced); });
+  if (shaderId == 0) { return null; }
+  return { shaderId };
+}
+
+export fn createShader(d: Device, source: string): Shader | null { return program(d, source, false); }
+
+// Adds an instanceMain vertex entry point. Both paths share the pixel shader.
+export fn createBatchShader(d: Device, source: string): Shader | null { return program(d, source, true); }
+
+export fn createTexturedShader(d: Device): Shader | null {
+  return createBatchShader(d, backend.texturedSource());
+}
+
+export fn updateShader(d: Device, s: Shader, source: string): boolean {
+  if (s.shaderId == 0) { return false; }
+  unsafe(() => { return backend.shader(d.id, backend.handle(d.owner), s.shaderId, source, false) != 0; });
+}
+
+// Copy the latest compiler diagnostic. A successful compile clears it.
+export fn shaderError(d: Device): string {
+  let bytes: Array<u8, 2048>;
+  let length: usize = 0;
+  unsafe(() => { length = backend.shaderError(d.id, addressOf(bytes[0]), bytes.length); });
+  if (length == 0) { return ""; }
+  const message = strings.decodeUtf8(bytes, 0, length);
+  if (!message.ok) { return "Shader compilation failed"; }
+  return message.text;
+}
+
+// Tightly packed RGBA8, first row at the top.
+export fn createTexture(d: Device, width: u32, height: u32, rgba: Slice<u8>): Texture | null {
+  let textureId: usize = 0;
+  unsafe(() => { textureId = backend.texture(d.id, backend.handle(d.owner), width, height, rgba); });
+  if (textureId == 0) { return null; }
+  return { textureId };
+}
+
+export fn updateTexture(d: Device, t: Texture, rgba: Slice<u8>): boolean {
+  unsafe(() => { return backend.updateTexture(d.id, backend.handle(d.owner), t.textureId, rgba); });
+}
+
+export fn begin(d: Device, rgb: u32): boolean {
+  const w: view.Window = { id: d.owner };
+  if (view.minimized(w)) { return false; }
+  unsafe(() => { return backend.begin(d.id, backend.handle(d.owner), rgb); });
+}
+
+export fn draw(d: Device, b: VertexBuffer, s: Shader, t: Texture, transform: math.Mat4): boolean {
+  let matrix = transform;
+  unsafe(() => {
+    return backend.draw(d.id, backend.handle(d.owner), b.bufferId, s.shaderId, t.textureId,
+    addressOf(matrix) as Ptr<u8>, sizeOf(matrix));
+  });
+}
+
+// Draw a prefix of the initialized slots. Reuse a clean stream across frames.
+export fn drawBatch(d: Device, b: Batch, s: Shader, t: Texture, camera: math.Mat4, count: u32, mode: u32): boolean {
+  let m = camera;
+  unsafe(() => {
+    return backend.drawBatch(d.id, backend.handle(d.owner), b.batchId, s.shaderId, t.textureId,
+    addressOf(m) as Ptr<u8>, sizeOf(m), count, mode);
+  });
+}
+
+export fn drawBatch(d: Device, b: Batch, s: Shader, t: Texture, camera: math.Mat4, count: u32): boolean {
+  return drawBatch(d, b, s, t, camera, count, batchModes().instanced);
+}
+
+export fn end(d: Device): boolean {
+  unsafe(() => { return backend.end(d.id, backend.handle(d.owner)); });
+}
+
+// Explicit release also works after window shutdown. Closing a device reclaims
+// all remaining child resources. Stale handles cannot refer to later allocations.
+export fn release(d: Device, b: VertexBuffer): void {
+  unsafe(() => { backend.release(d.id, b.bufferId, 1); });
+}
+
+export fn release(d: Device, s: Shader): void {
+  unsafe(() => { backend.release(d.id, s.shaderId, 2); });
+}
+
+export fn release(d: Device, t: Texture): void {
+  unsafe(() => { backend.release(d.id, t.textureId, 3); });
+}
+
+export fn release(d: Device, b: Batch): void {
+  unsafe(() => { backend.release(d.id, b.batchId, 4); });
+}
+
+export fn close(d: Device): void { unsafe(() => { backend.close(d.id); }); }

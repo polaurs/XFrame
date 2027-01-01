@@ -1,0 +1,103 @@
+{
+  "date": "2027-01-01",
+  "platform": "10.0.26300",
+  "xframe": "0.1.0-dev",
+  "sourceSha256": {
+    "tests/gpu.xts": "5d0fd76ff17ceb819580423018dee3525f213d737c79ee4f5b5e8fc7e03bb133",
+    "tests/gpu_probe.c": "002e0e2f5cb8a4ecfe678d21f177adfed7a06e51f70e0ca08c57471735f66e49",
+    "examples/island.xts": "001d947079947204b1756a72476edf87a63f291942432e6d9410a98e5ab65acb",
+    "tests/verify_gpu.py": "b0ab045540a1b2596af451a63bc11465775fcc0cb5f77b0d2fa56782e6689bf5",
+    "src/window.xts": "b76f40fbda803a0f3026dc587123e51606338b66a16f8d9aa7a747b9ac473ab6",
+    "src/gpu.xts": "26115958778f77927f1748b58b844ab764c81f846512d7d0240cf2ede8e4edf6",
+    "src/win/gpu.xts": "b82161136aadda5b68c0bc0219800852cdd34ce228e845b964dd317e4f4f72ce",
+    "src/win/gpu.c": "d8d645d3137018cacca5e8675246569407787aa0a6869788f793d6499d048abe"
+  },
+  "compilers": {
+    "stage2": "be2c55afc5f8568c1d1a113b9e5ba6e5c493daf52e8435060510b3d89f41ae10",
+    "stage3": "be2c55afc5f8568c1d1a113b9e5ba6e5c493daf52e8435060510b3d89f41ae10"
+  },
+  "stages": {
+    "stage2": {
+      "WARP": {
+        "adapter": "adapter WARP 1414:008c Microsoft Basic Render Driver",
+        "frames": 13,
+        "rgbaPixels": 748224,
+        "trackedObjects": 26,
+        "retainedObjects": 0,
+        "islandRgbaSha256": {
+          "day": "8456b3e1a6ae32c0b74f91fde4669458279418d62e66e844c72ff7548d5b62ec",
+          "night": "b1e2a02da5b3a4e419213fbcb1503c031da85a78a90ed99c7e1bc8c5bc624913"
+        }
+      },
+      "hardware": {
+        "adapter": "adapter hardware 10de:2f18 NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+        "frames": 13,
+        "rgbaPixels": 748224,
+        "trackedObjects": 26,
+        "retainedObjects": 0,
+        "islandRgbaSha256": {
+          "day": "960d6023717df5cd12cec6c6867bd8c11a1624a6e86f61910936ac3aa60798fd",
+          "night": "194dc2e7416e21c9b3a958da397aad714bce65fa13644baa3c40c0adf307b3eb"
+        }
+      },
+      "hardwareVsWarp": {
+        "day": {
+          "pixelsOverTwo": 0,
+          "meanAbsoluteRgbError": 0.027505,
+          "maxError": 1
+        },
+        "night": {
+          "pixelsOverTwo": 0,
+          "meanAbsoluteRgbError": 0.026414,
+          "maxError": 1
+        }
+      },
+      "visible": {
+        "adapter": "adapter hardware 10de:2f18 NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+        "frames": 13,
+        "rgbaPixels": 748224,
+        "trackedObjects": 26,
+        "retainedObjects": 0
+      },
+      "clickAndEscape": true,
+      "asanUbsan": true
+    },
+    "stage3": {
+      "WARP": {
+        "adapter": "adapter WARP 1414:008c Microsoft Basic Render Driver",
+        "frames": 13,
+        "rgbaPixels": 748224,
+        "trackedObjects": 26,
+        "retainedObjects": 0,
+        "islandRgbaSha256": {
+          "day": "8456b3e1a6ae32c0b74f91fde4669458279418d62e66e844c72ff7548d5b62ec",
+          "night": "b1e2a02da5b3a4e419213fbcb1503c031da85a78a90ed99c7e1bc8c5bc624913"
+        }
+      },
+      "hardware": {
+        "adapter": "adapter hardware 10de:2f18 NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+        "frames": 13,
+        "rgbaPixels": 748224,
+        "trackedObjects": 26,
+        "retainedObjects": 0,
+        "islandRgbaSha256": {
+          "day": "960d6023717df5cd12cec6c6867bd8c11a1624a6e86f61910936ac3aa60798fd",
+          "night": "194dc2e7416e21c9b3a958da397aad714bce65fa13644baa3c40c0adf307b3eb"
+        }
+      },
+      "hardwareVsWarp": {
+        "day": {
+          "pixelsOverTwo": 0,
+          "meanAbsoluteRgbError": 0.027505,
+          "maxError": 1
+        },
+        "night": {
+          "pixelsOverTwo": 0,
+          "meanAbsoluteRgbError": 0.026414,
+          "maxError": 1
+        }
+      },
+      "asanUbsan": true
+    }
+  }
+}

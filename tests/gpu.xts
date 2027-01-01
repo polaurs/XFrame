@@ -1,0 +1,211 @@
+import * as math from "math";
+import * as strings from "strings";
+import * as view from "../src/window";
+import * as gpu from "../src/gpu";
+
+declare fn probe(id: usize, index: u32): boolean from "xf_probe_frame";
+declare fn adapter(id: usize, software: boolean): boolean from "xf_probe_adapter";
+declare fn watch(id: usize): boolean from "xf_probe_watch";
+declare fn clean(): boolean from "xf_probe_clean";
+declare fn minimize(id: usize, state: boolean, visible: boolean): boolean from "xf_probe_minimize";
+declare fn presented(id: usize): boolean from "xf_probe_presented";
+
+type Assets = { b: gpu.VertexBuffer; s: gpu.Shader; t: gpu.Texture; };
+
+fn vertexStage(): string {
+  return "cbuffer Frame : register(b0) { column_major float4x4 m; };\n" +
+  "struct P { float4 pos : SV_POSITION; float2 uv : TEXCOORD; };\n" +
+  "P vertexMain(float3 pos : POSITION, float2 uv : TEXCOORD) {\n" +
+  " P p; p.pos = mul(m, float4(pos, 1)); p.uv = uv; return p; }\n";
+}
+
+fn shader(swap: boolean): string {
+  const source = vertexStage() + "Texture2D image : register(t0); SamplerState pointClamp : register(s0);\n" +
+  "float4 pixelMain(P p) : SV_TARGET { return image.Sample(pointClamp, p.uv)";
+  if (swap) { return source + ".bgra; }"; }
+  return source + "; }";
+}
+
+fn initial(d: gpu.Device): gpu.Texture | null {
+  const texels: Array<u8, 16> = [233, 14, 51, 255, 29, 188, 87, 200, 26, 49, 227, 135, 255, 184, 1, 0];
+  return gpu.createTexture(d, 2, 2, texels);
+}
+
+fn assets(d: gpu.Device): Assets | null {
+  const quad: Array<f32, 30> = [
+  -1, 1, 0, 0, 0, 1, 1, 0, 1, 0, -1, -1, 0, 0, 1,
+  -1, -1, 0, 0, 1, 1, 1, 0, 1, 0, 1, -1, 0, 1, 1
+  ];
+  const b = gpu.createVertexBuffer(d, quad);
+  if (b == null) { return null; }
+  const s = gpu.createShader(d, shader(false));
+  if (s == null) { return null; }
+  const t = initial(d);
+  if (t == null) { return null; }
+  return { b, s, t };
+}
+
+fn finish(d: gpu.Device, index: u32): boolean {
+  unsafe(() => {
+    if (!probe(d.id, index) || !gpu.end(d) || gpu.end(d)) { return false; }
+    when (feature.visible) {
+      if (index != 11 && !presented(d.id)) { return false; }
+    }
+  });
+  return true;
+}
+
+fn frame(d: gpu.Device, a: Assets, index: u32): boolean {
+  if (!gpu.begin(d, 1122867) || gpu.begin(d, 0)) { return false; }
+  if (index != 0 && !gpu.draw(d, a.b, a.s, a.t, math.identity4())) { return false; }
+  return finish(d, index);
+}
+
+fn halves(d: gpu.Device, a: Assets): boolean {
+  const scale = math.scaling(math.vec3(0.5, 1, 1));
+  const left = math.mul(math.translation(math.vec3(-0.5, 0, 0)), scale);
+  const right = math.mul(math.translation(math.vec3(0.5, 0, 0)), scale);
+  if (!gpu.begin(d, 1122867) || !gpu.draw(d, a.b, a.s, a.t, left) || !finish(d, 6)) { return false; }
+  const extra = initial(d);
+  if (extra == null) { return false; }
+  if (!gpu.begin(d, 1122867) || !gpu.draw(d, a.b, a.s, a.t, left)) { return false; }
+  if (!gpu.draw(d, a.b, a.s, extra, right)) { return false; }
+  // A later, more distant quad must leave both halves untouched.
+  if (!gpu.draw(d, a.b, a.s, a.t, math.translation(math.vec3(0, 0, 0.75)))) { return false; }
+  gpu.release(d, extra);
+  gpu.release(d, extra);
+  if (gpu.draw(d, a.b, a.s, extra, right)) { return false; }
+  return finish(d, 7);
+}
+
+fn updates(d: gpu.Device, a: Assets): i32 {
+  if (gpu.draw(d, a.b, a.s, a.t, math.identity4()) || gpu.end(d)) { return 10; }
+  if (!frame(d, a, 0) || !frame(d, a, 1)) { return 11; }
+  let rgba: Array<u8, 16> = [9, 67, 132, 21, 101, 27, 208, 254, 196, 7, 98, 71, 48, 241, 63, 179];
+  if (!gpu.updateTexture(d, a.t, rgba)) { return 12; }
+  rgba[0] = 0;
+  if (!frame(d, a, 2)) { return 13; }
+  let flip: Array<f32, 30> = [
+  -1, 1, 0, 1, 0, 1, 1, 0, 0, 0, -1, -1, 0, 1, 1,
+  -1, -1, 0, 1, 1, 1, 1, 0, 0, 0, 1, -1, 0, 0, 1
+  ];
+  if (!gpu.updateVertexBuffer(d, a.b, flip)) { return 14; }
+  flip[0] = 0;
+  if (!frame(d, a, 3)) { return 15; }
+  if (!gpu.updateShader(d, a.s, shader(true)) || !frame(d, a, 4)) { return 16; }
+
+  // Neither failed replacements nor handles of another kind may mutate the image.
+  const wrong: gpu.Texture = { textureId: a.b.bufferId };
+  gpu.release(d, wrong);
+  let short: Array<u8, 15>;
+  let triangle: Array<f32, 15>;
+  let bad: Array<f32, 16>;
+  if (gpu.createTexture(d, 0, 4, rgba) != null || gpu.createTexture(d, 2, 2, short) != null) { return 17; }
+  if (gpu.createTexture(d, 4294967295, 4294967295, rgba) != null || gpu.updateTexture(d, a.t, short)) { return 18; }
+  if (gpu.updateTexture(d, wrong, rgba) || gpu.createVertexBuffer(d, bad) != null) { return 19; }
+  if (gpu.updateVertexBuffer(d, a.b, triangle) || gpu.createShader(d, "") != null) { return 20; }
+  flip[29] = math.sqrt(-1);
+  if (gpu.updateVertexBuffer(d, a.b, flip) || gpu.createVertexBuffer(d, flip) != null) { return 21; }
+  if (gpu.updateShader(d, a.s, vertexStage()) || !strings.includes(gpu.shaderError(d), "pixelMain")) { return 22; }
+  // Both stages compile, but the fixed vertex layout cannot supply NORMAL.
+  const incompatible = "float4 vertexMain(float3 n : NORMAL) : SV_POSITION { return float4(n, 1); }\n" +
+  "float4 pixelMain() : SV_TARGET { return float4(1, 0, 0, 1); }";
+  if (gpu.updateShader(d, a.s, incompatible) || !strings.includes(gpu.shaderError(d), "input layout")) { return 28; }
+  if (!frame(d, a, 5) || !halves(d, a)) { return 23; }
+  return 0;
+}
+
+fn resized(w: view.Window, d: gpu.Device, a: Assets, visible: boolean): i32 {
+  if (!view.resize(w, 184, 328) || !view.wait(w, 0) || !frame(d, a, 8)) { return 24; }
+  unsafe(() => {
+    if (!minimize(d.id, true, visible) || !view.wait(w, 0) || !view.minimized(w) || gpu.begin(d, 0)) { return 25; }
+    if (!minimize(d.id, false, visible) || !view.wait(w, 0) || view.minimized(w)) { return 26; }
+  });
+  if (!frame(d, a, 9)) { return 27; }
+  return 0;
+}
+
+fn isolation(d: gpu.Device, a: Assets, old: Assets): boolean {
+  const pixel: Array<u8, 4> = [1, 2, 3, 4];
+  if (!gpu.begin(d, 1122867)) { return false; }
+  const m = math.identity4();
+  if (gpu.draw(d, old.b, a.s, a.t, m) || gpu.draw(d, a.b, old.s, a.t, m)) { return false; }
+  if (gpu.draw(d, a.b, a.s, old.t, m) || gpu.draw(d, a.b, a.s, a.t, math.scaling(math.vec3(math.sqrt(-1), 1, 1)))) { return false; }
+  gpu.release(d, old.b);
+  gpu.release(d, old.s);
+  gpu.release(d, old.t);
+  if (gpu.updateTexture(d, old.t, pixel) || gpu.updateShader(d, old.s, shader(false))) { return false; }
+  return gpu.draw(d, a.b, a.s, a.t, m);
+}
+
+fn lifecycle(w: view.Window, d: gpu.Device, old: Assets, other: gpu.Device, second: Assets, software: boolean): i32 {
+  gpu.release(d, old.b);
+  gpu.release(d, old.s);
+  gpu.release(d, old.t);
+  const fresh = assets(d);
+  if (fresh == null || gpu.shaderError(d).length != 0) { return 30; }
+  if (!isolation(d, fresh, old) || !finish(d, 10)) { return 31; }
+  if (!isolation(other, second, fresh) || !finish(other, 11)) { return 32; }
+  if (!gpu.begin(d, 0) || !gpu.draw(d, fresh.b, fresh.s, fresh.t, math.identity4())) { return 33; }
+  gpu.close(d);
+  gpu.close(d);
+  if (gpu.end(d) || gpu.begin(d, 0) || initial(d) != null) { return 34; }
+  const again = gpu.create(w, software);
+  if (again == null) { return 35; }
+  const last = assets(again);
+  let ok = false;
+  if (last != null) {
+    ok = again.id != d.id && isolation(again, last, fresh) && finish(again, 12);
+  }
+  gpu.close(again);
+  if (!ok) { return 36; }
+  return 0;
+}
+
+fn exercise(w: view.Window, d: gpu.Device, w2: view.Window, d2: gpu.Device, software: boolean, visible: boolean): i32 {
+  if (!view.wait(w, 0) || !view.wait(w2, 0) || gpu.create(w, software) != null) { return 5; }
+  const a = assets(d);
+  if (a == null) { return 6; }
+  const other = assets(d2);
+  if (other == null) { return 7; }
+  unsafe(() => {
+    if (!adapter(d.id, software) || !adapter(d2.id, software) || !watch(d.id) || !watch(d2.id)) { return 8; }
+  });
+  const first = updates(d, a);
+  if (first != 0) { return first; }
+  const resize = resized(w, d, a, visible);
+  if (resize != 0) { return resize; }
+  const last = lifecycle(w, d, a, d2, other, software);
+  if (last != 0) { return last; }
+  if (!gpu.begin(d2, 0)) { return 37; }
+  view.close(w2);
+  if (gpu.end(d2) || gpu.begin(d2, 0) || initial(d2) != null || gpu.create(w2, software) != null) { return 38; }
+  return 0;
+}
+
+fn main(): i32 {
+  let software = true;
+  let visible = false;
+  when (feature.hardware) { software = false; }
+  when (feature.visible) { visible = true; }
+  const w = view.open("XFrame GPU", 328, 184, visible);
+  if (w == null) { return 1; }
+  const w2 = view.open("Second", 200, 120, false);
+  if (w2 == null) { view.close(w); return 2; }
+  let result: i32 = 3;
+  const d = gpu.create(w, software);
+  if (d != null) {
+    const d2 = gpu.create(w2, software);
+    if (d2 != null) {
+      result = exercise(w, d, w2, d2, software, visible);
+      gpu.close(d2);
+    }
+    gpu.close(d);
+  }
+  view.close(w2);
+  view.close(w);
+  if (result != 0) { return result; }
+  unsafe(() => { if (!clean()) { return 39; } });
+  std.println("gpu resources ok");
+  return 0;
+}

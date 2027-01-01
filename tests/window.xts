@@ -1,0 +1,14 @@
+import * as view from "../src/window";
+
+fn main(): i32 {
+  if (!view.available()) { return 1; }
+  if (view.open("invalid", 0, 10, false) != null) { return 2; }
+  const w = view.open("独立窗口", 192, 96, false);
+  if (w == null) { return 3; }
+  const ok = view.wait(w, 0) && view.width(w) == 192 && view.height(w) == 96;
+  view.close(w);
+  view.close(w);
+  if (!ok || view.wait(w, 0)) { return 4; }
+  std.println("window only ok");
+  return 0;
+}

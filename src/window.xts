@@ -1,0 +1,39 @@
+// Transitional host adapter. The public handle carries no OS pointer.
+import * as host from "window";
+
+export type Window = { readonly id: usize; };
+
+fn raw(w: Window): host.Window { return { id: w.id }; }
+
+export fn available(): boolean {
+  when (target.windows && !feature.noBackend) { return host.available(); }
+  else { return false; }
+}
+
+export fn open(title: string, width: u32, height: u32, visible: boolean): Window | null {
+  if (!available()) { return null; }
+  const options: host.Options = { title, width, height, visible, resizable: true };
+  const w = host.open(options);
+  if (w == null) { return null; }
+  return { id: w.id };
+}
+
+export fn width(w: Window): u32 { return host.width(raw(w)); }
+export fn height(w: Window): u32 { return host.height(raw(w)); }
+export fn resize(w: Window, width: u32, height: u32): boolean {
+  return host.setSize(raw(w), width, height);
+}
+export fn minimized(w: Window): boolean { return host.minimized(raw(w)); }
+export fn show(w: Window, visible: boolean): boolean { return host.show(raw(w), visible); }
+export fn escapePressed(w: Window): boolean { return host.keyPressed(raw(w), host.keys().escape); }
+export fn clicked(w: Window): boolean { return host.mousePressed(raw(w), host.buttons().left); }
+
+// Expose frame snapshots only. Drain the host queue so old events never accumulate.
+export fn wait(w: Window, timeoutMs: u32): boolean {
+  const token = raw(w);
+  const alive = host.wait(token, timeoutMs);
+  while (host.nextEvent(token) != null) {}
+  return alive;
+}
+
+export fn close(w: Window): void { host.close(raw(w)); }

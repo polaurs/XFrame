@@ -1,0 +1,82 @@
+import * as gpu from "../src/gpu";
+import * as view from "../src/window";
+import * as grid from "./grid";
+when (feature.audit) {
+  import * as prof from "prof";
+}
+
+declare fn adapter(id: usize, software: boolean): boolean from "xf_probe_adapter";
+declare fn setup(id: usize, timed: boolean): boolean from "xf_batch_setup";
+declare fn stop(): void from "xf_batch_stop";
+declare fn prepare(): void from "xf_batch_prepare";
+declare fn start(id: usize): void from "xf_batch_start";
+declare fn finish(id: usize, count: u32, mode: u32, step: u32, dynamic: boolean, round: u32): boolean from "xf_batch_finish";
+
+fn compare(w: view.Window, d: gpu.Device, batch: gpu.Batch, s: gpu.Shader, t: gpu.Texture,
+count: u32, dynamic: boolean, rounds: u32): boolean {
+  const camera = grid.camera();
+  if (!grid.fill(batch, count, 0)) { return false; }
+  for (let round: u32 = 0; round < rounds; round++) {
+    let step: u32 = 0;
+    if (dynamic) { step = (round + 1) % 2; }
+    for (let j: u32 = 0; j < 3; j++) {
+      // Rotate the first mode every round. All three see identical transforms.
+      const mode = (round + j) % 3;
+      if (!view.wait(w, 0) || !gpu.begin(d, 1122867)) { return false; }
+      unsafe(() => { prepare(); });
+      if (dynamic && !grid.fill(batch, count, step)) { return false; }
+      unsafe(() => { start(d.id); });
+      if (!gpu.drawBatch(d, batch, s, t, camera, count, mode)) { return false; }
+      unsafe(() => {
+        if (!finish(d.id, count, mode, step, dynamic, round)) { return false; }
+      });
+      when (!feature.measure) { if (!gpu.end(d)) { return false; } }
+    }
+  }
+  return true;
+}
+
+fn run(w: view.Window, d: gpu.Device, software: boolean): i32 {
+  const batch = gpu.createQuadBatch(d, 16384);
+  if (batch == null) { return 3; }
+  const shader = gpu.createTexturedShader(d);
+  if (shader == null) { std.println(gpu.shaderError(d)); return 4; }
+  const texture = grid.texture(d);
+  if (texture == null) { return 5; }
+  let timed = false;
+  let rounds: u32 = 2;
+  when (feature.measure) {
+    timed = true;
+    rounds = 72;
+  }
+  unsafe(() => {
+    if (!adapter(d.id, software) || !setup(d.id, timed)) { return 6; }
+  });
+  const counts: Array<u32, 5> = [1, 64, 1024, 4096, 16384];
+  let setupBytes: usize = 0;
+  when (feature.audit) { setupBytes = prof.memory().allocatedBytes; }
+  for (let i: usize = 0; i < counts.length; i++) {
+    if (!compare(w, d, batch, shader, texture, counts[i], false, rounds)) { return 7; }
+    if (!compare(w, d, batch, shader, texture, counts[i], true, rounds)) { return 8; }
+  }
+  when (feature.audit) {
+    if (prof.memory().allocatedBytes != setupBytes || prof.gc().cycles != 0) { return 9; }
+    std.println(setupBytes);
+  }
+  return 0;
+}
+
+fn main(): i32 {
+  let software = true;
+  when (feature.hardware) { software = false; }
+  const w = view.open("XFrame batches", 1024, 1024, false);
+  if (w == null) { return 1; }
+  const d = gpu.create(w, software);
+  if (d == null) { view.close(w); return 2; }
+  const result = run(w, d, software);
+  unsafe(() => { stop(); });
+  gpu.close(d);
+  view.close(w);
+  if (result == 0) { std.println("batches ok"); }
+  return result;
+}

@@ -1,0 +1,44 @@
+import * as host from "window";
+
+export fn handle(id: usize): usize {
+  const w: host.Window = { id };
+  return host.nativeHandle(w);
+}
+
+export declare fn create(hwnd: usize, software: boolean): usize from "xf_gpu_create";
+export declare fn vertices(id: usize, hwnd: usize, current: usize, data: Slice<f32>): usize from "xf_gpu_vertices";
+export declare fn batch(id: usize, hwnd: usize, data: Slice<f32>, capacity: u32): usize from "xf_gpu_batch";
+export declare fn setInstance(id: usize, hwnd: usize, batch: usize, index: u32, matrix: Ptr<u8>, bytes: usize): boolean from "xf_gpu_set_instance";
+export declare fn shader(id: usize, hwnd: usize, current: usize, source: string, instanced: boolean): usize from "xf_gpu_shader";
+export declare fn shaderError(id: usize, bytes: Ptr<u8>, capacity: usize): usize from "xf_gpu_shader_error";
+export declare fn texture(id: usize, hwnd: usize, width: u32, height: u32, rgba: Slice<u8>): usize from "xf_gpu_texture";
+export declare fn updateTexture(id: usize, hwnd: usize, texture: usize, rgba: Slice<u8>): boolean from "xf_gpu_update_texture";
+export declare fn begin(id: usize, hwnd: usize, rgb: u32): boolean from "xf_gpu_begin";
+export declare fn draw(id: usize, hwnd: usize, buffer: usize, shader: usize, texture: usize, matrix: Ptr<u8>, bytes: usize): boolean from "xf_gpu_draw";
+export declare fn drawBatch(id: usize, hwnd: usize, batch: usize, shader: usize, texture: usize, matrix: Ptr<u8>, bytes: usize, count: u32, mode: u32): boolean from "xf_gpu_draw_batch";
+export declare fn end(id: usize, hwnd: usize): boolean from "xf_gpu_end";
+export declare fn release(id: usize, resource: usize, kind: u32): void from "xf_gpu_release";
+export declare fn close(id: usize): void from "xf_gpu_close";
+
+// The default shader uses the same bindings as custom batch programs.
+export fn texturedSource(): string {
+  return `
+    cbuffer Frame : register(b0) { column_major float4x4 m; };
+    Texture2D image : register(t0);
+    SamplerState nearest : register(s0);
+    struct P { float4 pos : SV_POSITION; float2 uv : TEXCOORD; };
+
+    P vertexMain(float3 pos : POSITION, float2 uv : TEXCOORD) {
+      P p;
+      p.pos = mul(m, float4(pos, 1));
+      p.uv = uv;
+      return p;
+    }
+    P instanceMain(float3 pos : POSITION, float2 uv : TEXCOORD,
+                   float4 x : INSTANCE0, float4 y : INSTANCE1, float4 z : INSTANCE2) {
+      float4 p = float4(pos, 1);
+      return vertexMain(float3(dot(x, p), dot(y, p), dot(z, p)), uv);
+    }
+    float4 pixelMain(P p) : SV_TARGET { return image.Sample(nearest, p.uv); }
+  `;
+}

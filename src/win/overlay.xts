@@ -1,0 +1,41 @@
+// Optional Windows extension. Configure a hidden top-level window before
+// creating its canvas. The public Window remains a checked XTS token.
+import * as view from "../window";
+import * as native from "./graphics";
+
+declare fn setup(hwnd: usize, activate: boolean, taskbar: boolean, passThrough: boolean): boolean from "xf_overlay";
+declare fn mirrorNative(canvas: usize, hwnd: usize): boolean from "xf_overlay_mirror";
+declare fn frameOpacity(canvas: usize, alpha: f32): boolean from "xf_overlay_opacity";
+declare fn place(hwnd: usize, x: i32, y: i32, width: u32, height: u32, top: boolean): boolean from "xf_overlay_place";
+
+export fn configure(w: view.Window, activate: boolean, taskbar: boolean, passThrough: boolean): boolean {
+  unsafe(() => { return setup(native.handle(w.id), activate, taskbar, passThrough); });
+}
+
+// Windows-only host interop. The window owns its HWND. Never destroy it or
+// keep it beyond view.close. A stale window token gives a zero handle.
+export fn borrowedHwnd(w: view.Window): usize {
+  return native.handle(w.id);
+}
+
+// Read-only premultiplied BGRA from this canvas, not the desktop. Consume
+// synchronously on the owner thread after end, before the next begin/close.
+export fn frameBgra(canvas: usize, width: Ptr<u32>, height: Ptr<u32>): Ptr<u8> {
+  unsafe(() => { return native.frame(canvas, width, height); });
+}
+
+// The recipient must be a same-sized, layered HWND on this UI thread.
+// A native host can use a child window without handing ownership to XFrame.
+export fn mirror(canvas: usize, hwnd: usize): boolean {
+  unsafe(() => { return mirrorNative(canvas, hwnd); });
+}
+
+// Set the opacity of the current frame between begin and end. The next
+// frame starts at 1. The original frame pixels and hit map are retained.
+export fn opacity(canvas: usize, alpha: f32): boolean {
+  unsafe(() => { return frameOpacity(canvas, alpha); });
+}
+
+export fn position(w: view.Window, x: i32, y: i32, width: u32, height: u32, top: boolean): boolean {
+  unsafe(() => { return place(native.handle(w.id), x, y, width, height, top); });
+}

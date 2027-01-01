@@ -1,0 +1,77 @@
+import * as g from "../src/graphics";
+import * as view from "../src/window";
+import * as overlay from "../src/win/overlay";
+declare fn check(id: usize): boolean from "verify_surface";
+declare fn opaque(id: usize): boolean from "default_opacity";
+
+fn test(c: g.Canvas): i32 {
+  const green = g.rgb(0, 255, 0);
+  const white = g.rgb(255, 255, 255);
+  if (g.beginScale(c, 0, 0, 0) || !g.beginScale(c, 0, 0, 2)) { return 4; }
+  if (g.popClip(c) || !g.clip(c, 4, 4, 20, 14)) { return 5; }
+  if (!g.rect(c, 2, 2, 60, 26, 2, 0, white, 0.5) || !g.popClip(c)) { return 6; }
+  let pixels: Array<u8, 4>;
+  pixels[0] = 0;
+  pixels[1] = 255;
+  pixels[2] = 0;
+  pixels[3] = 255;
+  unsafe(() => {
+    if (g.uploadBgra(c, 0, 1, addressOf(pixels[0]), 3, 1, 1)) { return 7; }
+    if (!g.uploadBgra(c, 0, 1, addressOf(pixels[0]), 4, 1, 1)) { return 8; }
+  });
+  if (!g.image(c, 0, 50, 1, 20, 20, 10, 1.57, 1)) { return 9; }
+  if (!g.gradient(c, 80, 2, 70, 18, 8, green, white, 1, false)) { return 10; }
+  if (!g.line(c, 0, 36, 100, 36, 1, green, 0.5)) { return 11; }
+  if (g.measure(c, "测试布局", 17, 1) < 30) { return 12; }
+  const before = g.measure(c, "iiiW", 19, 64);
+  if (before <= 1 || !g.fontFamily(c, "Consolas")) { return 24; }
+  const mono = g.measure(c, "iiiW", 19, 64);
+  if (mono == before || g.measure(c, "iiiW", 19, 0) != before) { return 25; }
+  if (g.fontFamily(c, "Invalid XFrame Test Family") || g.measure(c, "iiiW", 19, 64) != mono) { return 26; }
+  if (!g.fontFamily(c, "") || g.measure(c, "iiiW", 19, 64) != before) { return 27; }
+  if (!g.label(c, "测试布局", 2, 40, 148, 30, 17, 9, white, 1, green, 2, -1)) { return 13; }
+  if (overlay.opacity(c.id, -0.1) || overlay.opacity(c.id, 1.2) || !overlay.opacity(c.id, 0.5)) { return 28; }
+  if (!g.end(c) || overlay.opacity(c.id, 1)) { return 14; }
+  let width: u32 = 0;
+  let height: u32 = 0;
+  unsafe(() => {
+    const pixelsOut = overlay.frameBgra(c.id, addressOf(width), addressOf(height));
+    if (width != 320 || height != 180 || !sameFrame(c.id, pixelsOut)) { return 31; }
+  });
+  unsafe(() => { if (!check(c.id)) { return 15; } });
+  if (!g.begin(c, 0) || !g.clip(c, 0, 0, 10, 10) || g.end(c)) { return 16; }
+  if (!g.begin(c, white) || !g.roundClip(c, 2, 2, 50, 50, 12)) { return 17; }
+  unsafe(() => { if (!opaque(c.id)) { return 29; } });
+  if (!g.clip(c, 3, 3, 40, 40)) { return 18; }
+  let path: Array<f32, 6>;
+  path[0] = 3;
+  path[1] = 3;
+  path[2] = 30;
+  path[3] = 12;
+  path[4] = 23;
+  path[5] = 34;
+  if (g.path(c, path, 4, true, 0, green, 1) || !g.path(c, path, 3, true, 0, green, 1)) { return 19; }
+  if (!g.path(c, path, 3, false, 1, green, 1)) { return 20; }
+  if (!g.popClip(c) || !g.popClip(c) || !g.end(c)) { return 21; }
+  return 0;
+}
+
+declare fn sameFrame(id: usize, pixels: Ptr<u8>): boolean from "same_frame";
+
+fn main(): i32 {
+  const w = view.open("layer test", 320, 180, false);
+  if (w == null) { return 1; }
+  if (overlay.borrowedHwnd(w) == 0) { view.close(w); return 32; }
+  if (!overlay.configure(w, false, false, false) || overlay.position(w, 0, 0, 0, 180, false)
+      || !overlay.position(w, -32, 10, 320, 180, false)) { view.close(w); return 3; }
+  const c = g.create(w);
+  if (c == null) { view.close(w); return 2; }
+  if (overlay.configure(w, true, true, false)) { g.close(c); view.close(w); return 22; }
+  const code = test(c);
+  g.close(c);
+  view.close(w);
+  if (overlay.borrowedHwnd(w) != 0) { return 33; }
+  if (overlay.configure(w, true, true, false) || overlay.position(w, 0, 0, 32, 32, false)) { return 23; }
+  if (code == 0) { std.println("layer, image, clip, text, scale, frame opacity ok"); }
+  return code;
+}

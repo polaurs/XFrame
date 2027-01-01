@@ -1,0 +1,24 @@
+// Linkable fallback for targets without a renderer. No native imports.
+export fn handle(id: usize): usize { return 0; }
+export fn create(handle: usize): usize { return 0; }
+export fn begin(id: usize, handle: usize, rgb: u32): boolean { return false; }
+export fn fill(id: usize, x: f32, y: f32, width: f32, height: f32, radius: f32, rgb: u32): boolean { return false; }
+export fn text(id: usize, value: string, x: f32, y: f32, width: f32, height: f32, size: f32, rgb: u32): boolean { return false; }
+export fn end(id: usize, handle: usize): boolean { return false; }
+export fn close(id: usize): void {}
+
+
+export fn beginScale(id: usize, handle: usize, rgb: u32, alpha: f32, scale: f32): boolean { return false; }
+export fn clip(id: usize, x: f32, y: f32, width: f32, height: f32): boolean { return false; }
+export fn popClip(id: usize): boolean { return false; }
+export fn path(id: usize, xy: Slice<f32>, count: usize, closed: boolean, stroke: f32, rgb: u32, alpha: f32): boolean { return false; }
+export fn roundClip(id: usize, x: f32, y: f32, width: f32, height: f32, radius: f32): boolean { return false; }
+export fn rect(id: usize, x: f32, y: f32, width: f32, height: f32, radius: f32, stroke: f32, rgb: u32, alpha: f32): boolean { return false; }
+export fn line(id: usize, x: f32, y: f32, x2: f32, y2: f32, stroke: f32, rgb: u32, alpha: f32): boolean { return false; }
+export fn oval(id: usize, x: f32, y: f32, rx: f32, ry: f32, stroke: f32, rgb: u32, alpha: f32): boolean { return false; }
+export fn gradient(id: usize, x: f32, y: f32, width: f32, height: f32, radius: f32, first: u32, last: u32, alpha: f32, radial: boolean): boolean { return false; }
+export fn fontFamily(id: usize, name: string): boolean { return false; }
+export fn measure(id: usize, value: string, size: f32, face: u32): f32 { return 0; }
+export fn label(id: usize, value: string, x: f32, y: f32, width: f32, height: f32, size: f32, style: u32, rgb: u32, alpha: f32, highlight: u32, cursor: f32, scroll: f32): boolean { return false; }
+export fn uploadBgra(id: usize, slot: u32, revision: usize, data: Ptr<u8>, bytes: usize, width: u32, height: u32): boolean { return false; }
+export fn image(id: usize, slot: u32, x: f32, y: f32, width: f32, height: f32, radius: f32, angle: f32, alpha: f32): boolean { return false; }

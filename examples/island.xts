@@ -1,0 +1,311 @@
+// Two draws per frame: the sky and a mesh built from the visible faces of
+// voxel columns. Click to switch palettes. Escape exits.
+import { math, time } from "std";
+import * as gpu from "../src/gpu";
+import * as view from "../src/window";
+
+when (feature.capture) {
+  declare fn capture(id: usize, night: boolean): boolean from "xf_probe_capture";
+}
+
+type Box = { x: f32; base: f32; z: f32; width: f32; height: f32; depth: f32; color: f32; };
+
+fn box(x: f32, base: f32, z: f32, width: f32, height: f32, depth: f32, color: f32): Box {
+  return { x, base, z, width, height, depth, color };
+}
+
+// 0..3 ocean, 4..8 shore and cliffs, 9..11 pine, 12..15 lighthouse,
+// 16..19 sky gradient, cast shadow and clouds.
+fn palette(d: gpu.Device, current: gpu.Texture | null, night: boolean): gpu.Texture | null {
+  const day: Array<u8, 80> = [
+  20, 139, 183, 255, 29, 171, 199, 255, 53, 196, 203, 255, 121, 228, 211, 255,
+  255, 224, 161, 255, 143, 195, 101, 255, 168, 213, 89, 255, 151, 113, 109, 255,
+  179, 175, 178, 255, 20, 97, 83, 255, 41, 132, 101, 255, 173, 100, 65, 255,
+  255, 246, 219, 255, 240, 71, 54, 255, 41, 51, 72, 255, 255, 225, 113, 255,
+  165, 217, 245, 255, 255, 244, 212, 255, 71, 134, 173, 255, 255, 255, 249, 255
+  ];
+  const dusk: Array<u8, 80> = [
+  23, 59, 118, 255, 33, 84, 145, 255, 32, 119, 152, 255, 64, 181, 189, 255,
+  181, 150, 135, 255, 50, 135, 121, 255, 72, 161, 147, 255, 85, 71, 107, 255,
+  118, 104, 147, 255, 20, 54, 87, 255, 35, 87, 118, 255, 136, 83, 92, 255,
+  218, 204, 220, 255, 182, 55, 86, 255, 35, 39, 71, 255, 255, 252, 147, 255,
+  18, 27, 73, 255, 146, 119, 170, 255, 23, 21, 60, 255, 174, 156, 201, 255
+  ];
+  if (current == null) { return gpu.createTexture(d, 20, 1, day); }
+  if (night) {
+    if (!gpu.updateTexture(d, current, dusk)) { return null; }
+  } else {
+    if (!gpu.updateTexture(d, current, day)) { return null; }
+  }
+  return current;
+}
+
+fn material(): string {
+  return "cbuffer Frame : register(b0) { column_major float4x4 m; };\n" +
+  "Texture2D palette : register(t0); SamplerState nearest : register(s0);\n" +
+  "struct P { float4 pos : SV_POSITION; float3 world : TEXCOORD0; float2 face : TEXCOORD1; float4 lamp : TEXCOORD2; };\n" +
+  "P vertexMain(float3 p : POSITION, float2 uv : TEXCOORD) {\n" +
+  " P o; o.pos = uv.x<0 ? float4(p,1) : mul(m, float4(p, 1));\n" +
+  " o.lamp = float4(m[0][0],m[1][0],m[2][0],m[3][0]); o.world = p; o.face = uv; return o; }\n" +
+  "float3 tone(float k) { return palette.SampleLevel(nearest, float2((k+.5)/20, .5), 0).rgb; }\n" +
+  "float4 pixelMain(P p) : SV_TARGET {\n" +
+  " float3 v = p.world; float k = p.face.x; float side = p.face.y;\n" +
+  " if (k < 0) {\n" +
+  "   float3 sky = lerp(tone(17),tone(16),saturate(.43+.58*v.y));\n" +
+  "   float2 q = float2(v.x*p.lamp.w, (v.y+.56)*2.35);\n" +
+  "   float shadow = exp(-dot(q,q)*2.0);\n" +
+  "   if(tone(16).r < .2) {\n" +
+  "     float2 grid = float2(v.x*p.lamp.w,v.y)*16; float2 cell = floor(grid);\n" +
+  "     float hash = frac(52.982 * frac(dot(cell, float2(.06711056,.00583715))));\n" +
+  "     float2 star = abs(frac(grid)-float2(.2+.6*hash,frac(hash*17)));\n" +
+  "     if(hash>.79 && max(star.x,star.y)<.041) sky += saturate(v.y+.22)*hash*.7;\n" +
+  "     float2 l = (v.xy-p.lamp.xy)*float2(p.lamp.w,1);\n" +
+  "     float band = abs(l.y-l.x*.19*sin(p.lamp.z));\n" +
+  "     float beam = (1-smoothstep(.04,.055+.15*abs(l.x),band))*exp(-1.8*abs(l.x));\n" +
+  "     sky += float3(1,.82,.42)*(.34*beam+.4*exp(-15*length(l))); }\n" +
+  "   return float4(lerp(sky,tone(18),shadow*.78),1); }\n" +
+  " float3 color = tone(k);\n" +
+  " if (k < 4 && side < .99) color = lerp(tone(0)*.54, color, saturate(1+v.y*.36));\n" +
+  " if (k >= 4 && k <= 6 && side < .99) {\n" +
+  "   float edge = k == 4 ? .28 : .40;\n" +
+  "   if (frac(v.y) < 1-edge) color = tone(7); }\n" +
+  " if (k < 4 && side > .99) {\n" +
+  "   float r = frac(dot(floor(v.xz*float2(1,5)),float2(.14159,.7313)));\n" +
+  "   if (r < .034 && frac(v.x*1.44) < .78) color = lerp(color,tone(12),.65); }\n" +
+  " if (k <= 8 && side > .99) {\n" +
+  "   float2 a = v.xz-float2(-1.5,-2); a.x -= max(0,4-v.y)*.5;\n" +
+  "   color *= 1-.28*(1-smoothstep(1.7,2.15,max(abs(a.y),abs(a.x)*.64)));\n" +
+  "   if(k<4 && abs(v.x-1)<1.23 && v.z>4.5 && v.z<10.2) color *= .62; }\n" +
+  " if (k != 15) color *= lerp(float3(.42,.56,.72),float3(1,1,1),side);\n" +
+  " if (k == 14 && v.y>7.2 && v.y<8.4 && tone(16).r<.2) color = tone(15)*.95;\n" +
+  " return float4(color, 1); }";
+}
+
+fn radius(x: f32, z: f32): f32 {
+  const a = x + 1.35;
+  const b = z + 1.5;
+  return math.sqrt(a * a * 0.88 + b * b * 1.15) + 0.47 * math.sin(1.3 * x + 0.3 * z) + 0.5 * math.sin(1.7 * z);
+}
+
+fn level(r: f32): f32 {
+  if (r < 4.25) { return 3; }
+  if (r < 5.7) { return 2; }
+  if (r < 6.9) { return 1; }
+  if (r < 7.9) { return 0.45; }
+  return 0;
+}
+
+fn water(x: f32, z: f32, t: f32): f32 {
+  return 0.1 * math.sin(x * 0.84 + z * 1.27 + t * 1.6) + 0.055 * math.sin(z * 1.7 - t * 2.2);
+}
+
+fn terrain(i: usize, t: f32): Box {
+  const x = ((i % 24) as f32) - 11.5;
+  const z = ((i / 24) as f32) - 11.5;
+  const r = radius(x, z);
+  let top = level(r);
+  let color: f32 = 5;
+  if (top == 0) {
+    top = water(x, z, t);
+    color = 0;
+    if (r < 12 || top > 0.065) { color = 1; }
+    if (r < 10) { color = 2; }
+    if (r < 8.75 || top > 0.146) { color = 3; }
+  } else {
+    if (math.sin(x * 2 + z * 2.5) > 0.32) { color = 6; }
+    if (top < 1 || (z > -1 && math.abs(x + 0.6 - 0.35 * z) < 0.85)) { color = 4; }
+    if (top == 1 && math.sin(x * 5 + z * 2) > 0.53) { color = 8; }
+  }
+  return box(x, -2.3, z, 1, top + 2.3, 1, color);
+}
+
+fn beacon(i: usize, t: f32): Box {
+  const x: f32 = -1.5;
+  const z: f32 = -2;
+  if (i == 0) { return box(x, 3, z, 4, 0.6, 4, 8); }
+  if (i == 1) { return box(x, 3.6, z, 3.2, 1.9, 3.2, 12); }
+  if (i == 2) { return box(x, 5.5, z, 3, 1.6, 3, 13); }
+  if (i == 3) { return box(x, 7.1, z, 2.8, 1.6, 2.8, 12); }
+  if (i == 4) { return box(x, 8.7, z, 2.6, 1.4, 2.6, 13); }
+  if (i == 5) { return box(x, 10.1, z, 3.5, 0.4, 3.5, 14); }
+  if (i == 6) { return box(x, 10.5, z, 2.25, 1.55, 2.25, 15); }
+  if (i == 7) { return box(x, 12.05, z, 3.1, 0.33, 3.1, 14); }
+  if (i == 8) { return box(x, 12.38, z, 2.5, 0.55, 2.5, 13); }
+  if (i == 9) { return box(x, 12.93, z, 1.45, 0.55, 1.45, 13); }
+  if (i == 10) { return box(x, 13.48, z, 0.15, 1.55, 0.15, 14); }
+  if (i == 11) { return box(x + 0.79, 14.31, z + 0.2 * math.sin(t * 3), 1.6, 0.68, 0.15, 13); }
+  if (i == 12) { return box(x, 3.6, z + 1.62, 0.9, 1.46, 0.1, 14); }
+  if (i == 13) { return box(x, 7.36, z + 1.43, 0.58, 0.9, 0.1, 14); }
+  if (i == 14) { return box(x + 1.43, 7.36, z, 0.1, 0.9, 0.58, 14); }
+  if (i == 15) { return box(x + 1.62, 4.25, z, 0.1, 0.8, 0.58, 14); }
+  if (i == 16) { return box(x, 10.5, z + 1.14, 0.14, 1.55, 0.14, 14); }
+  if (i == 17) { return box(x + 1.14, 10.5, z, 0.14, 1.55, 0.14, 14); }
+  const dx = ((i % 2) as f32) * 2 - 1;
+  const dz = (((i - 18) / 2) as f32) * 2 - 1;
+  return box(x + dx * 1.13, 10.5, z + dz * 1.13, 0.19, 1.55, 0.19, 14);
+}
+
+fn pine(i: usize): Box {
+  const origins: Array<f32, 18> = [-7.5, -2.5, -6.5, -4.5, -5.5, 0.5, -4.5, 2.5, 1.5, -5.5, 3.5, -3.5, 4.5, -1.5, 2.5, 1.5, -2.5, 3.5];
+  const j = (i / 4) * 2;
+  const x = origins[j];
+  const z = origins[j + 1];
+  const y = level(radius(x, z));
+  const s = 0.9 + 0.25 * math.sin(x * z);
+  if (i % 4 == 0) { return box(x, y, z, 0.44, s * 1.5, 0.44, 11); }
+  if (i % 4 == 1) { return box(x, y + s, z, s * 2.2, s, s * 2.2, 9); }
+  if (i % 4 == 2) { return box(x, y + 2 * s, z, s * 1.52, s, s * 1.52, 10); }
+  return box(x, y + 3 * s, z, s * 0.8, s, s * 0.8, 10);
+}
+
+fn pier(i: usize): Box {
+  if (i < 10) { return box(1, 0.55, 4.8 + 0.54 * (i as f32), 2, 0.27, 0.49, 11); }
+  return box(((i % 2) as f32) * 1.82 + 0.09, -1, 6.5 + (((i - 10) / 2) as f32) * 3, 0.3, 2.2, 0.3, 14);
+}
+
+fn boat(i: usize, t: f32): Box {
+  const x: f32 = 8.3;
+  const z: f32 = 3;
+  const y = water(x, z, t);
+  if (i == 0) { return box(x, y - 0.2, z, 3.1, 0.68, 1.55, 13); }
+  if (i == 1) { return box(x, y + 0.48, z, 3.52, 0.24, 1.72, 12); }
+  if (i == 2) { return box(x - 0.47, y + 0.72, z, 0.13, 3.58, 0.13, 14); }
+  if (i == 3) { return box(x - 0.87, y + 3.95, z, 0.73, 0.33, 0.12, 13); }
+  const length = 1.77 - ((i - 4) as f32) * 0.195;
+  let stripe: f32 = 12;
+  if (i == 6 || i == 7) { stripe = 13; }
+  return box(x - 0.37 + length * 0.5, y + 1.15 + ((i - 4) as f32) * 0.33, z, length, 0.33, 0.17, stripe);
+}
+
+fn scene(i: usize, t: f32): Box {
+  if (i < 576) { return terrain(i, t); }
+  if (i < 598) { return beacon(i - 576, t); }
+  if (i < 634) { return pine(i - 598); }
+  if (i < 648) { return pier(i - 634); }
+  if (i < 660) { return boat(i - 648, t); }
+  if (i < 668) {
+    let x: f32 = -13;
+    let y: f32 = 6;
+    let z: f32 = -1;
+    if (i > 663) { x = 9; y = 7.3; z = -8; }
+    x = x + 0.6 * math.sin(t * 0.32);
+    if (i % 4 == 0) { return box(x, y, z, 4.8, 0.64, 1.45, 19); }
+    if (i % 4 == 1) { return box(x - 0.4, y + 0.64, z, 2.3, 0.85, 1.35, 19); }
+    if (i % 4 == 2) { return box(x - 1.2, y, z + 0.8, 1.6, 0.48, 1.2, 19); }
+    return box(x + 3.2, y, z, 0.8, 0.38, 0.66, 19);
+  }
+  const j = ((i - 668) / 2) as f32;
+  const u = t * 0.41 + j * 0.52;
+  const wing = ((i % 2) as f32) - 0.5;
+  return box(8 * math.cos(u) + wing * 0.54, 8.8 - j + 0.25 * math.sin(u * 4), 6.4 * math.sin(u) + wing * 0.2, 0.62, 0.15, 0.22, 12);
+}
+
+// The camera remains in the positive octant. Emit the three faces that can
+// face it in clockwise order, with a palette index and illumination per face.
+fn mesh(d: gpu.Device, current: gpu.VertexBuffer | null, t: f32): gpu.VertexBuffer | null {
+  const corners: Array<f32, 54> = [
+  -0.5, 1, -0.5, 0.5, 1, -0.5, -0.5, 1, 0.5, -0.5, 1, 0.5, 0.5, 1, -0.5, 0.5, 1, 0.5,
+  0.5, 1, 0.5, 0.5, 1, -0.5, 0.5, 0, 0.5, 0.5, 0, 0.5, 0.5, 1, -0.5, 0.5, 0, -0.5,
+  -0.5, 1, 0.5, 0.5, 1, 0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 1, 0.5, 0.5, 0, 0.5
+  ];
+  const light: Array<f32, 3> = [1, 0.14, 0.63];
+  let data: Array<f32, 60840>;
+  for (let i: usize = 0; i < 676; i++) {
+    const b = scene(i, t);
+    for (let j: usize = 0; j < 18; j++) {
+      const p = i * 90 + j * 5;
+      data[p] = b.x + corners[j * 3] * b.width;
+      data[p + 1] = b.base + corners[j * 3 + 1] * b.height;
+      data[p + 2] = b.z + corners[j * 3 + 2] * b.depth;
+      data[p + 3] = b.color;
+      data[p + 4] = light[j / 6];
+    }
+  }
+  if (current == null) { return gpu.createVertexBuffer(d, data); }
+  if (!gpu.updateVertexBuffer(d, current, data)) { return null; }
+  return current;
+}
+
+fn camera(w: view.Window, t: f32): math.Mat4 | null {
+  const aspect = (view.width(w) as f32) / (view.height(w) as f32);
+  let height: f32 = 29;
+  if (height * aspect < 39) { height = 39 / aspect; }
+  const projection = math.orthographic(height * aspect, height, 1, 100);
+  if (projection == null) { return null; }
+  const eye = math.vec3(24 + 2 * math.sin(t * 0.25), 24, 32);
+  const look = math.lookAt(eye, math.vec3(0, 2.3, 0), math.vec3(0, 1, 0));
+  if (look == null) { return null; }
+  return math.mul(projection, look);
+}
+
+fn run(w: view.Window, d: gpu.Device): i32 {
+  const sky: Array<f32, 15> = [-1, 1, 1, -1, 0, 3, 1, 1, -1, 0, -1, -3, 1, -1, 0];
+  const background = gpu.createVertexBuffer(d, sky);
+  if (background == null) { return 3; }
+  const shader = gpu.createShader(d, material());
+  if (shader == null) { std.println(gpu.shaderError(d)); return 4; }
+  const atlas = palette(d, null, false);
+  if (atlas == null) { return 5; }
+  let phase: f32 = 0;
+  const geometry = mesh(d, null, phase);
+  if (geometry == null) { return 6; }
+  let last = time.monotonicNanos();
+  let delay: u32 = 0;
+  let night = false;
+  let first = true;
+  while (view.wait(w, delay)) {
+    if (view.escapePressed(w)) { return 0; }
+    const now = time.monotonicNanos();
+    const elapsed = ((now - last) as f32) * 0.000000001;
+    last = now;
+    if (view.minimized(w) || view.width(w) == 0 || view.height(w) == 0) { delay = 120; continue; }
+    if (!first) {
+      when (feature.smoke) { phase = 1; }
+      else { if (delay == 0) { phase = phase + elapsed; } }
+      if (mesh(d, geometry, phase) == null) { return 7; }
+    }
+    delay = 0;
+    let change = view.clicked(w);
+    when (feature.smoke) { change = !first; }
+    if (change) {
+      night = !night;
+      if (palette(d, atlas, night) == null) { return 8; }
+    }
+    const m = camera(w, phase);
+    if (m == null || !gpu.begin(d, 0)) { return 9; }
+    // The sky triangle already uses clip space. Its first constant column
+    // carries the projected lamp position, sweep phase and aspect ratio.
+    const lamp = math.transformPoint(m, math.vec3(-1.5, 11.3, -2));
+    let skyData = math.identity4();
+    skyData.c0 = math.vec4(lamp.x, lamp.y, phase, (view.width(w) as f32) / (view.height(w) as f32));
+    if (!gpu.draw(d, background, shader, atlas, skyData) || !gpu.draw(d, geometry, shader, atlas, m)) { return 10; }
+    when (feature.capture) {
+      unsafe(() => { if (!capture(d.id, night)) { return 11; } });
+    }
+    if (!gpu.end(d)) { return 12; }
+    when (feature.smoke) {
+      if (!first) { std.println("island day and night ok"); return 0; }
+    }
+    first = false;
+  }
+  return 0;
+}
+
+fn main(): i32 {
+  let visible = true;
+  let software = false;
+  when (feature.smoke) { visible = false; }
+  when (feature.warp) { software = true; }
+  const w = view.open("XFrame  ·  灯塔岛     单击切换昼夜     Esc 退出", 960, 648, visible);
+  if (w == null) { return 1; }
+  let selected = gpu.create(w, software);
+  when (!feature.smoke && !feature.warp) {
+    if (selected == null) { std.println("Using WARP"); selected = gpu.create(w, true); }
+  }
+  const device = selected;
+  if (device == null) { view.close(w); return 2; }
+  const result = run(w, device);
+  gpu.close(device);
+  view.close(w);
+  return result;
+}

@@ -1,0 +1,31 @@
+import * as math from "math";
+import * as view from "../src/window";
+import * as gpu from "../src/gpu";
+
+fn main(): i32 {
+  const w: view.Window = { id: 1 };
+  const d: gpu.Device = { id: 1, owner: w.id };
+  const b: gpu.VertexBuffer = { bufferId: 1 };
+  const s: gpu.Shader = { shaderId: 2 };
+  const t: gpu.Texture = { textureId: 3 };
+  const batch: gpu.Batch = { batchId: 4, device: d, capacity: 1 };
+  let data: Array<f32, 15>;
+  const pixel: Array<u8, 4> = [1, 2, 3, 4];
+  if (gpu.create(w, false) != null || gpu.create(w, true) != null) { return 1; }
+  if (gpu.createVertexBuffer(d, data) != null || gpu.updateVertexBuffer(d, b, data)) { return 2; }
+  if (gpu.createShader(d, "shader") != null || gpu.updateShader(d, s, "shader")) { return 3; }
+  if (gpu.shaderError(d).length != 0) { return 6; }
+  if (gpu.createTexture(d, 1, 1, pixel) != null || gpu.updateTexture(d, t, pixel)) { return 4; }
+  if (gpu.begin(d, 0) || gpu.draw(d, b, s, t, math.identity4()) || gpu.end(d)) { return 5; }
+  if (gpu.createBatch(d, data, 1) != null || gpu.createTexturedShader(d) != null) { return 7; }
+  if (gpu.createQuadBatch(d, 1) != null || gpu.createBatchShader(d, "invalid") != null) { return 9; }
+  if (gpu.fillInstances(batch, 1, (i) => math.identity4())) { return 10; }
+  if (gpu.setInstance(batch, 0, math.identity4()) || gpu.drawBatch(d, batch, s, t, math.identity4(), 1)) { return 8; }
+  gpu.release(d, batch);
+  gpu.release(d, b);
+  gpu.release(d, s);
+  gpu.release(d, t);
+  gpu.close(d);
+  std.println("gpu no backend ok");
+  return 0;
+}
