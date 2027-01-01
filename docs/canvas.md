@@ -53,6 +53,7 @@ fn main(): i32 {
 - `clip` 与 `roundClip` 支持嵌套。成功压入后必须调用一次 `popClip`。裁剪栈未配平会让本帧提交失败。
 - `measure` 使用 DirectWrite 布局。`label` 的 style 可以组合 1 加粗、2 图标字体、4 Segoe UI、8 居中、16 右对齐、32 斜体、64 使用本画布指定的字体。默认字体为 Microsoft YaHei UI。cursor 为从左向右高亮的小数 UTF-16 位置，由字形簇计算横坐标。scroll 为正值时指定滚动距离，负值跟随高亮位置。单条文本最多 16,384 个 UTF-16 单元。
 - `fontFamily(canvas, name)` 选择系统安装的字体族，用于 `label` 和 `measure` 的 64 位标志。空串恢复默认，图标和 Segoe UI 标志优先。名称限 63 个 UTF-16 单元。不存在的字体返回 `false` 并保留原选择。更换时会清除依赖该字体的格式与排版缓存。
+- `text`、`label`、`measure` 和 `fontFamily` 的原生参数使用 `borrow`。调用结束前读完输入，字体和排版缓存分别持有自己的副本。XTS 可以直接传入本次绘制拼出的短字符串。修改后端时请保留此约定并运行[图层与文字测试](../tests/layers.xts)。
 - `uploadBgra` 接收按行排列、预乘透明度的 BGRA8 数据。每个画布有四个槽，编号 0 至 3。上传时复制数据，调用方保证指针和长度有效。非零 revision 和尺寸均相同会复用旧图像，图像变化时需要更新 revision。`image` 的旋转角度用弧度表示。
 - [Windows 测试接口](../src/win/graphics.xts) 的 `frame` 只读取本画布的位图。指针仅在成功提交后到下一帧开始或画布销毁前有效，调用方不得写入、释放或跨线程持有。
 

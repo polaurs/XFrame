@@ -25,7 +25,7 @@ function Invoke-XFrameBuild([string]$Source, [string]$Name, [string[]]$Options, 
         }
     }
     & $exe.FullName @flags
-    if ($LASTEXITCODE -ne 0) { throw "Compilation failed for $Source ($LASTEXITCODE)" }
+    if ($LASTEXITCODE -ne 0) { throw "Compilation failed for $Source ($LASTEXITCODE). XFrame tests and examples require xtsc Windows v116 or later." }
     if ($Action -eq 'test') {
         $dump = Join-Path $Toolchain 'bin/llvm-objdump.exe'
         $imports = & $dump -p $output

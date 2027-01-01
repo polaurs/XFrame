@@ -8,7 +8,7 @@
 
 ## 运行
 
-使用 Windows x64、PowerShell 7.2 或以上版本和带 LLVM-MinGW 的 xtsc 自举包。建议使用 v111.1 或更新版本，以支持本地包导入。框架测试保留 v108 的兼容路径。把 xtsc 加入 PATH，在本仓库运行以下命令。
+使用 Windows x64、PowerShell 7.2 或以上版本和带 LLVM-MinGW 的 xtsc Windows v116 或更新自举包。把 xtsc 加入 PATH，在本仓库运行以下命令。
 
 ```powershell
 ./build.ps1 test
@@ -42,11 +42,11 @@
 
 [涟漪](examples/tiles.xts)在同一个窗口中循环切换 GPU 实例化、逐个绘制和 CPU 合批。左键切换，终端显示当前模式，Esc 退出。第一条命令要求硬件设备，第二条使用软件设备。只编译时运行 `./build.ps1 build -Example tiles`，输出位于 `build/tiles.exe`。
 
-示例直接使用[预设着色器和四边形批次](docs/gpu.md#批量绘制)。[性能记录与复现](docs/batches.md)列出不同实例数量、静态与逐帧更新时的 CPU、GPU 和上传量。完整计时包含分模块内存检查，需要 xtsc v108-r1。
+示例直接使用[预设着色器和四边形批次](docs/gpu.md#批量绘制)。[性能记录与复现](docs/batches.md)列出不同实例数量、静态与逐帧更新时的 CPU、GPU 和上传量。完整计时包含分模块内存检查。
 
 ## 在自己的项目中使用
 
-使用支持本地依赖的 xtsc v111.1 或更新版本。假设应用和 XFrame 位于同一个父目录，在应用目录执行以下命令。
+使用 xtsc Windows v116 或更新版本。XFrame 0.2.1-dev 在原生文字与着色器入口声明同步借用。升级已有应用时，更新依赖版本并运行 `xtsc lock`。假设应用和 XFrame 位于同一个父目录，在应用目录执行以下命令。
 
 ```powershell
 xtsc add ../xframe
@@ -68,7 +68,7 @@ import * as g from "xframe/graphics";
 
 ## 写一个窗口程序
 
-[仓库内的示例](examples/hello.xts)保留相对导入，方便使用 v108 和 v108-r1 复现实验。Windows 原生源文件和系统导入库由[构建脚本](build.ps1)使用 `--link` 加入程序。运行时只需要编译好的 EXE 和系统组件。
+[仓库内的示例](examples/hello.xts)使用仓库内的相对导入。Windows 原生源文件和系统导入库由[构建脚本](build.ps1)使用 `--link` 加入程序。运行时只需要编译好的 EXE 和系统组件。
 
 ```xts
 import * as view from "../src/window";

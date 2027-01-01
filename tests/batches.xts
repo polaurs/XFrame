@@ -24,7 +24,7 @@ fn check(d: gpu.Device, b: gpu.Batch, s: gpu.Shader, t: gpu.Texture, count: u32,
 // A custom XZ mesh, a translated camera and w = 2 must project to the very
 // same four-by-four square as grid.model(0, 0). All values are exact binary32.
 fn custom(d: gpu.Device, s: gpu.Shader, t: gpu.Texture): boolean {
-  let data: Array<f32, 30> = [
+  let data: Array<f32> = [
   -1, 0, 1, 0, 0, 1, 0, 1, 1, 0, -1, 0, -1, 0, 1,
   -1, 0, -1, 0, 1, 1, 0, 1, 1, 0, 1, 0, -1, 1, 1
   ];

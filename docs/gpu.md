@@ -2,7 +2,7 @@
 
 [白天](island.png) · [夜间](island-night.png) · [完整示例](../examples/island.xts) · [XTS 接口](../src/gpu.xts) · [D3D11 实现](../src/win/gpu.c)
 
-在 Windows x64 桌面上使用 xtsc v108。以下两种运行方式分别用于交互和隐藏窗口自检。单击切换昼夜，Esc 退出。
+在 Windows x64 桌面上使用 xtsc v116 或更新版本。以下两种运行方式分别用于交互和隐藏窗口自检。单击切换昼夜，Esc 退出。
 
 ```powershell
 ./build.ps1 run -Example island
@@ -83,7 +83,7 @@ if (!gpu.end(d) || !drawn) { return 6; }
 
 ```powershell
 ./build.ps1 test
-$bundle = (Resolve-Path ..\xtsc\dist\xtsc-windows-x64-v108).Path
+$bundle = (Resolve-Path ..\xtsc\dist\xtsc-windows-x64-v116).Path
 py -3 -B tests/verify_gpu.py --bundle $bundle --hardware --visible --sanitize --capture-dir build/captures --output build/gpu.json
 ```
 

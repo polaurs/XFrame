@@ -26,7 +26,7 @@ fn run(d: gpu.Device): i32 {
   const b = gpu.createQuadBatch(d, 16384);
   const c = gpu.createQuadBatch(d, 16384);
   if (a == null || b == null || c == null) { return 3; }
-  const counts: Array<u32, 3> = [1024, 4096, 16384];
+  const counts: Array<u32> = [1024, 4096, 16384];
   for (let k: usize = 0; k < counts.length; k++) {
     const count = counts[k];
     for (let i: u32 = 0; i < 132; i++) {

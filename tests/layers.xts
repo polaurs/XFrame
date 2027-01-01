@@ -4,17 +4,30 @@ import * as overlay from "../src/win/overlay";
 declare fn check(id: usize): boolean from "verify_surface";
 declare fn opaque(id: usize): boolean from "default_opacity";
 
+// Every call reuses the same short-text storage. The layout cache must
+// compare and own the contents, including after a longer temporary label.
+fn checkLabels(c: g.Canvas): boolean {
+  const prefix = "012345678901234567890123456789012345678901234567890123456789012";
+  for (let i: i32 = 0; i < 30; i++) {
+    const suffix = i.toString();
+    const value = prefix + suffix;
+    if (g.measure(c, value, 12, 0) <= 0) { return false; }
+  }
+  const first = g.measure(c, "0%", 12, 0);
+  for (let i: i32 = 0; i < 20; i++) {
+    const text = i.toString() + "%";
+    if (g.measure(c, text, 12, 0) <= 0) { return false; }
+  }
+  return first > 0 && g.measure(c, "0%", 12, 0) == first;
+}
+
 fn test(c: g.Canvas): i32 {
   const green = g.rgb(0, 255, 0);
   const white = g.rgb(255, 255, 255);
   if (g.beginScale(c, 0, 0, 0) || !g.beginScale(c, 0, 0, 2)) { return 4; }
   if (g.popClip(c) || !g.clip(c, 4, 4, 20, 14)) { return 5; }
   if (!g.rect(c, 2, 2, 60, 26, 2, 0, white, 0.5) || !g.popClip(c)) { return 6; }
-  let pixels: Array<u8, 4>;
-  pixels[0] = 0;
-  pixels[1] = 255;
-  pixels[2] = 0;
-  pixels[3] = 255;
+  let pixels: Array<u8> = [0, 255, 0, 255];
   unsafe(() => {
     if (g.uploadBgra(c, 0, 1, addressOf(pixels[0]), 3, 1, 1)) { return 7; }
     if (!g.uploadBgra(c, 0, 1, addressOf(pixels[0]), 4, 1, 1)) { return 8; }
@@ -22,6 +35,7 @@ fn test(c: g.Canvas): i32 {
   if (!g.image(c, 0, 50, 1, 20, 20, 10, 1.57, 1)) { return 9; }
   if (!g.gradient(c, 80, 2, 70, 18, 8, green, white, 1, false)) { return 10; }
   if (!g.line(c, 0, 36, 100, 36, 1, green, 0.5)) { return 11; }
+  if (!checkLabels(c)) { return 30; }
   if (g.measure(c, "测试布局", 17, 1) < 30) { return 12; }
   const before = g.measure(c, "iiiW", 19, 64);
   if (before <= 1 || !g.fontFamily(c, "Consolas")) { return 24; }
@@ -43,13 +57,7 @@ fn test(c: g.Canvas): i32 {
   if (!g.begin(c, white) || !g.roundClip(c, 2, 2, 50, 50, 12)) { return 17; }
   unsafe(() => { if (!opaque(c.id)) { return 29; } });
   if (!g.clip(c, 3, 3, 40, 40)) { return 18; }
-  let path: Array<f32, 6>;
-  path[0] = 3;
-  path[1] = 3;
-  path[2] = 30;
-  path[3] = 12;
-  path[4] = 23;
-  path[5] = 34;
+  const path: Array<f32> = [3, 3, 30, 12, 23, 34];
   if (g.path(c, path, 4, true, 0, green, 1) || !g.path(c, path, 3, true, 0, green, 1)) { return 19; }
   if (!g.path(c, path, 3, false, 1, green, 1)) { return 20; }
   if (!g.popClip(c) || !g.popClip(c) || !g.end(c)) { return 21; }

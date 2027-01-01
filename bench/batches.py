@@ -187,7 +187,7 @@ def main():
     parser.add_argument("--hardware", action="store_true", help="also require a hardware adapter")
     parser.add_argument("--sanitize", action="store_true", help="run both WARP builds under ASan and UBSan")
     parser.add_argument("--visible", action="store_true", help="check two clicks and Escape on the demo")
-    parser.add_argument("--measure", action="store_true", help="also time hardware and paired fill (needs xtsc v108-r1)")
+    parser.add_argument("--measure", action="store_true", help="also time hardware and paired fill (xtsc Windows v116 or later)")
     parser.add_argument("--runs", type=int, default=3, help="number of measured processes")
     parser.add_argument("--capture", type=Path, help="save a deterministic WARP PNG")
     parser.add_argument("--output", type=Path, help="write summary and, when timing, a .samples.json sidecar")

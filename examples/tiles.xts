@@ -24,7 +24,7 @@ fn camera(w: view.Window): math.Mat4 {
 }
 
 fn run(w: view.Window, d: gpu.Device): i32 {
-  const pixels: Array<u8, 16> = [255, 196, 92, 255, 255, 107, 96, 255, 98, 237, 216, 255, 40, 150, 203, 255];
+  const pixels: Array<u8> = [255, 196, 92, 255, 255, 107, 96, 255, 98, 237, 216, 255, 40, 150, 203, 255];
   const count: u32 = 2560;
   const batch = gpu.createQuadBatch(d, count);
   const shader = gpu.createTexturedShader(d);

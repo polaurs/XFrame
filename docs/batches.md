@@ -8,11 +8,11 @@
 
 ## 如何复现
 
-在 XFrame 仓库运行。示例假设 xtsc 与本仓库平级，需要 Windows 桌面、带有 LLVM-MinGW 的完整自举包和 Python 3.11。原版 xtsc v108 可运行示例，完整测量请使用 v108-r1，旧版在分模块构建中同时启用窗口与内存指标时可能缺少 Win32 类型声明。
+在 XFrame 仓库运行。当前源码需要 Windows 桌面、带 LLVM-MinGW 的 xtsc Windows v116 或更新自举包，以及 Python 3.11。示例假设两个仓库平级。要复现下文 v108-r1 和 v111.1 的历史数据，请使用 [XFrame 0.2.0-dev](https://github.com/polaurs/XFrame/tree/09e71db6543fd655569283412326be2d7c675929) 及对应编译器。
 
 ```powershell
 ./build.ps1 run -Example tiles
-$bundle = (Resolve-Path ..\xtsc\dist\xtsc-windows-x64-v108-r1).Path
+$bundle = (Resolve-Path ..\xtsc\dist\xtsc-windows-x64-v116).Path
 py -3 -B bench/test_samples.py
 py -3 -B bench/batches.py --bundle $bundle --measure --runs 5 --visible --sanitize --capture build/tiles.png --output build/batches.json
 py -3 -B bench/samples.py build/batches.json
@@ -82,7 +82,7 @@ v108-r1 的两代编译器可执行文件摘要相同。回调与循环相差约
 
 两版共用同一套 Clang、标准库和运行库。两版的整程序 EXE 相同，两批使用的三份程序也分别相同。绝对耗时随机器状态波动，两批中新版分模块的配对比值都接近 1。网格目标文件引用 `vec3`、`vec4`、`scaling` 的外部调用由 7 处降到 0 处。这项优化只针对 CPU 上准备矩阵的工作。上文 v108-r1 的图形管线和 GPU 数据保持原有口径。
 
-在框架仓库运行[版本对照脚本](../bench/compare_fill.py)。它先核对整程序字节，再比较两种分模块构建和共用的整程序对照。最后一条命令可离线校验样本摘要并复算统计量。
+在 XFrame 0.2.0-dev 的历史检出目录运行[版本对照脚本](../bench/compare_fill.py)。它先核对整程序字节，再比较两种分模块构建和共用的整程序对照。最后一条命令可离线校验样本摘要并复算统计量。
 
 ```powershell
 $old = "..\xtsc\dist\xtsc-windows-x64-v108-r1"

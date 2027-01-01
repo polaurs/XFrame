@@ -10,7 +10,7 @@ fn main(): i32 {
   const t: gpu.Texture = { textureId: 3 };
   const batch: gpu.Batch = { batchId: 4, device: d, capacity: 1 };
   let data: Array<f32, 15>;
-  const pixel: Array<u8, 4> = [1, 2, 3, 4];
+  const pixel: Array<u8> = [1, 2, 3, 4];
   if (gpu.create(w, false) != null || gpu.create(w, true) != null) { return 1; }
   if (gpu.createVertexBuffer(d, data) != null || gpu.updateVertexBuffer(d, b, data)) { return 2; }
   if (gpu.createShader(d, "shader") != null || gpu.updateShader(d, s, "shader")) { return 3; }

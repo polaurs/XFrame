@@ -52,7 +52,7 @@ fn run(w: view.Window, d: gpu.Device, software: boolean): i32 {
   unsafe(() => {
     if (!adapter(d.id, software) || !setup(d.id, timed)) { return 6; }
   });
-  const counts: Array<u32, 5> = [1, 64, 1024, 4096, 16384];
+  const counts: Array<u32> = [1, 64, 1024, 4096, 16384];
   let setupBytes: usize = 0;
   when (feature.audit) { setupBytes = prof.memory().allocatedBytes; }
   for (let i: usize = 0; i < counts.length; i++) {

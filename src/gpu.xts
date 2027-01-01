@@ -47,12 +47,13 @@ export fn createBatch(d: Device, data: Slice<f32>, capacity: u32): Batch | null 
   return { batchId, device: d, capacity };
 }
 
-// Centered on the origin. Scaling by (x, y, 1) gives a 2x by 2y sprite.
-export fn createQuadBatch(d: Device, capacity: u32): Batch | null {
-  const quad: Array<f32, 30> = [
+const quad: Array<f32> = [
   -1, 1, 0, 0, 0, 1, 1, 0, 1, 0, -1, -1, 0, 0, 1,
   -1, -1, 0, 0, 1, 1, 1, 0, 1, 0, 1, -1, 0, 1, 1
-  ];
+];
+
+// Centered on the origin. Scaling by (x, y, 1) gives a 2x by 2y sprite.
+export fn createQuadBatch(d: Device, capacity: u32): Batch | null {
   return createBatch(d, quad, capacity);
 }
 
@@ -73,9 +74,13 @@ export fn fillInstances(b: Batch, count: u32, model: (index: u32) => math.Mat4):
 }
 
 // The Windows backend accepts one HLSL source with vertexMain and pixelMain.
+fn compileShader(d: Device, current: usize, source: string, instanced: boolean): usize {
+  const handle = backend.handle(d.owner);
+  unsafe(() => { return backend.shader(d.id, handle, current, source, instanced); });
+}
+
 fn program(d: Device, source: string, instanced: boolean): Shader | null {
-  let shaderId: usize = 0;
-  unsafe(() => { shaderId = backend.shader(d.id, backend.handle(d.owner), 0, source, instanced); });
+  const shaderId = compileShader(d, 0, source, instanced);
   if (shaderId == 0) { return null; }
   return { shaderId };
 }
@@ -91,7 +96,7 @@ export fn createTexturedShader(d: Device): Shader | null {
 
 export fn updateShader(d: Device, s: Shader, source: string): boolean {
   if (s.shaderId == 0) { return false; }
-  unsafe(() => { return backend.shader(d.id, backend.handle(d.owner), s.shaderId, source, false) != 0; });
+  return compileShader(d, s.shaderId, source, false) != 0;
 }
 
 // Copy the latest compiler diagnostic. A successful compile clears it.

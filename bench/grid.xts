@@ -4,7 +4,7 @@ import * as math from "math";
 import * as gpu from "../src/gpu";
 
 export fn texture(d: gpu.Device): gpu.Texture | null {
-  const pixels: Array<u8, 16> = [255, 49, 96, 255, 254, 193, 90, 211, 11, 204, 180, 156, 65, 134, 251, 7];
+  const pixels: Array<u8> = [255, 49, 96, 255, 254, 193, 90, 211, 11, 204, 180, 156, 65, 134, 251, 7];
   return gpu.createTexture(d, 2, 2, pixels);
 }
 
