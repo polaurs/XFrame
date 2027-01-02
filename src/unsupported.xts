@@ -20,5 +20,5 @@ export fn gradient(id: usize, x: f32, y: f32, width: f32, height: f32, radius: f
 export fn fontFamily(id: usize, name: string): boolean { return false; }
 export fn measure(id: usize, value: string, size: f32, face: u32): f32 { return 0; }
 export fn label(id: usize, value: string, x: f32, y: f32, width: f32, height: f32, size: f32, style: u32, rgb: u32, alpha: f32, highlight: u32, cursor: f32, scroll: f32): boolean { return false; }
-export fn uploadBgra(id: usize, slot: u32, revision: usize, data: Ptr<u8>, bytes: usize, width: u32, height: u32): boolean { return false; }
+export fn uploadBgra(id: usize, slot: u32, revision: usize, data: ReadonlyPtr<u8>, bytes: usize, width: u32, height: u32): boolean { return false; }
 export fn image(id: usize, slot: u32, x: f32, y: f32, width: f32, height: f32, radius: f32, angle: f32, alpha: f32): boolean { return false; }

@@ -60,7 +60,7 @@ export fn createQuadBatch(d: Device, capacity: u32): Batch | null {
 export fn setInstance(b: Batch, index: u32, transform: math.Mat4): boolean {
   let m = transform;
   unsafe(() => {
-    return backend.setInstance(b.device.id, backend.handle(b.device.owner), b.batchId, index, addressOf(m) as Ptr<u8>, sizeOf(m));
+    return backend.setInstance(b.device.id, backend.handle(b.device.owner), b.batchId, index, addressOf(m) as ReadonlyPtr<u8>, sizeOf(m));
   });
 }
 
@@ -132,7 +132,7 @@ export fn draw(d: Device, b: VertexBuffer, s: Shader, t: Texture, transform: mat
   let matrix = transform;
   unsafe(() => {
     return backend.draw(d.id, backend.handle(d.owner), b.bufferId, s.shaderId, t.textureId,
-    addressOf(matrix) as Ptr<u8>, sizeOf(matrix));
+    addressOf(matrix) as ReadonlyPtr<u8>, sizeOf(matrix));
   });
 }
 
@@ -141,7 +141,7 @@ export fn drawBatch(d: Device, b: Batch, s: Shader, t: Texture, camera: math.Mat
   let m = camera;
   unsafe(() => {
     return backend.drawBatch(d.id, backend.handle(d.owner), b.batchId, s.shaderId, t.textureId,
-    addressOf(m) as Ptr<u8>, sizeOf(m), count, mode);
+    addressOf(m) as ReadonlyPtr<u8>, sizeOf(m), count, mode);
   });
 }
 

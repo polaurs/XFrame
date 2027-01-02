@@ -25,7 +25,7 @@ function Invoke-XFrameBuild([string]$Source, [string]$Name, [string[]]$Options, 
         }
     }
     & $exe.FullName @flags
-    if ($LASTEXITCODE -ne 0) { throw "Compilation failed for $Source ($LASTEXITCODE). XFrame tests and examples require xtsc Windows v116 or later." }
+    if ($LASTEXITCODE -ne 0) { throw "Compilation failed for $Source ($LASTEXITCODE). XFrame tests and examples require xtsc Windows v120 or later (ReadonlyPtr)." }
     if ($Action -eq 'test') {
         $dump = Join-Path $Toolchain 'bin/llvm-objdump.exe'
         $imports = & $dump -p $output
@@ -48,6 +48,7 @@ Push-Location $PSScriptRoot
 try {
     [void][IO.Directory]::CreateDirectory((Join-Path $PSScriptRoot 'build'))
     if ($Action -eq 'test') {
+        ./tests/pointer_abi.ps1 -Compiler $exe.FullName -Toolchain $Toolchain
         Invoke-XFrameBuild 'tests/window.xts' 'window' @()
         Invoke-XFrameBuild 'tests/unsupported.xts' 'unsupported' @('--feature','noBackend')
         Invoke-XFrameBuild 'tests/graphics.xts' 'pixels-debug' @() 'tests/pixels.c' -Canvas

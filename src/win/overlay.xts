@@ -20,7 +20,7 @@ export fn borrowedHwnd(w: view.Window): usize {
 
 // Read-only premultiplied BGRA from this canvas, not the desktop. Consume
 // synchronously on the owner thread after end, before the next begin/close.
-export fn frameBgra(canvas: usize, width: Ptr<u32>, height: Ptr<u32>): Ptr<u8> {
+export fn frameBgra(canvas: usize, width: Ptr<u32>, height: Ptr<u32>): ReadonlyPtr<u8> {
   unsafe(() => { return native.frame(canvas, width, height); });
 }
 

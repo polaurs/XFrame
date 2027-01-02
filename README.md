@@ -8,7 +8,7 @@
 
 ## 运行
 
-使用 Windows x64、PowerShell 7.2 或以上版本和带 LLVM-MinGW 的 xtsc Windows v116 或更新自举包。把 xtsc 加入 PATH，在本仓库运行以下命令。
+使用 Windows x64、PowerShell 7.2 或以上版本和带 LLVM-MinGW 的 xtsc Windows v120 或更新自举包。把 xtsc 加入 PATH，在本仓库运行以下命令。
 
 ```powershell
 ./build.ps1 test
@@ -46,7 +46,9 @@
 
 ## 在自己的项目中使用
 
-使用 xtsc Windows v116 或更新版本。XFrame 0.2.1-dev 在原生文字与着色器入口声明同步借用。升级已有应用时，更新依赖版本并运行 `xtsc lock`。假设应用和 XFrame 位于同一个父目录，在应用目录执行以下命令。
+XFrame 0.2.2-dev 需要 xtsc Windows v120 或更新版本。`frameBgra` 现在返回 `ReadonlyPtr<u8>`。接收画布像素的原生参数应声明为 `ReadonlyPtr<u8>` 或 `ReadonlyPtr<void>`。需要改写像素时，请先复制到自己的缓冲区。`uploadBgra` 仍接受可写缓冲区作为输入。[指针回归测试](tests/pointer_abi.ps1)会用 C 编译器核对 XTS 生成的像素、矩阵和错误缓冲区声明。
+
+升级时请同时更新应用的依赖版本和锁文件。假设应用和 XFrame 位于同一个父目录，在应用目录执行以下命令。
 
 ```powershell
 xtsc add ../xframe

@@ -8,15 +8,15 @@ export fn handle(id: usize): usize {
 export declare fn create(hwnd: usize, software: boolean): usize from "xf_gpu_create";
 export declare fn vertices(id: usize, hwnd: usize, current: usize, data: Slice<f32>): usize from "xf_gpu_vertices";
 export declare fn batch(id: usize, hwnd: usize, data: Slice<f32>, capacity: u32): usize from "xf_gpu_batch";
-export declare fn setInstance(id: usize, hwnd: usize, batch: usize, index: u32, matrix: Ptr<u8>, bytes: usize): boolean from "xf_gpu_set_instance";
+export declare fn setInstance(id: usize, hwnd: usize, batch: usize, index: u32, matrix: ReadonlyPtr<u8>, bytes: usize): boolean from "xf_gpu_set_instance";
 // Shader compilation consumes a UTF-8 copy before returning.
 export declare fn shader(id: usize, hwnd: usize, current: usize, borrow source: string, instanced: boolean): usize from "xf_gpu_shader";
 export declare fn shaderError(id: usize, bytes: Ptr<u8>, capacity: usize): usize from "xf_gpu_shader_error";
 export declare fn texture(id: usize, hwnd: usize, width: u32, height: u32, rgba: Slice<u8>): usize from "xf_gpu_texture";
 export declare fn updateTexture(id: usize, hwnd: usize, texture: usize, rgba: Slice<u8>): boolean from "xf_gpu_update_texture";
 export declare fn begin(id: usize, hwnd: usize, rgb: u32): boolean from "xf_gpu_begin";
-export declare fn draw(id: usize, hwnd: usize, buffer: usize, shader: usize, texture: usize, matrix: Ptr<u8>, bytes: usize): boolean from "xf_gpu_draw";
-export declare fn drawBatch(id: usize, hwnd: usize, batch: usize, shader: usize, texture: usize, matrix: Ptr<u8>, bytes: usize, count: u32, mode: u32): boolean from "xf_gpu_draw_batch";
+export declare fn draw(id: usize, hwnd: usize, buffer: usize, shader: usize, texture: usize, matrix: ReadonlyPtr<u8>, bytes: usize): boolean from "xf_gpu_draw";
+export declare fn drawBatch(id: usize, hwnd: usize, batch: usize, shader: usize, texture: usize, matrix: ReadonlyPtr<u8>, bytes: usize, count: u32, mode: u32): boolean from "xf_gpu_draw_batch";
 export declare fn end(id: usize, hwnd: usize): boolean from "xf_gpu_end";
 export declare fn release(id: usize, resource: usize, kind: u32): void from "xf_gpu_release";
 export declare fn close(id: usize): void from "xf_gpu_close";

@@ -8,11 +8,11 @@
 
 ## 如何复现
 
-在 XFrame 仓库运行。当前源码需要 Windows 桌面、带 LLVM-MinGW 的 xtsc Windows v116 或更新自举包，以及 Python 3.11。示例假设两个仓库平级。要复现下文 v108-r1 和 v111.1 的历史数据，请使用 [XFrame 0.2.0-dev](https://github.com/polaurs/XFrame/tree/09e71db6543fd655569283412326be2d7c675929) 及对应编译器。
+在 XFrame 仓库运行。当前源码需要 Windows 桌面、带 LLVM-MinGW 的 xtsc Windows v120 或更新自举包，以及 Python 3.11。示例假设两个仓库平级。要复现下文 v108-r1 和 v111.1 的历史数据，请使用 [XFrame 0.2.0-dev](https://github.com/polaurs/XFrame/tree/09e71db6543fd655569283412326be2d7c675929) 及对应编译器。
 
 ```powershell
 ./build.ps1 run -Example tiles
-$bundle = (Resolve-Path ..\xtsc\dist\xtsc-windows-x64-v116).Path
+$bundle = (Resolve-Path ..\xtsc\dist\xtsc-windows-x64-v120).Path
 py -3 -B bench/test_samples.py
 py -3 -B bench/batches.py --bundle $bundle --measure --runs 5 --visible --sanitize --capture build/tiles.png --output build/batches.json
 py -3 -B bench/samples.py build/batches.json

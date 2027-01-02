@@ -86,7 +86,7 @@ export fn label(c: Canvas, value: string, x: f32, y: f32, width: f32, height: f3
   unsafe(() => { return backend.label(c.id, value, x, y, width, height, size, style, rgb, alpha, highlight, cursor, scroll); });
 }
 
-export fn uploadBgra(c: Canvas, slot: u32, revision: usize, data: Ptr<u8>, bytes: usize, width: u32, height: u32): boolean {
+export fn uploadBgra(c: Canvas, slot: u32, revision: usize, data: ReadonlyPtr<u8>, bytes: usize, width: u32, height: u32): boolean {
   unsafe(() => { return backend.uploadBgra(c.id, slot, revision, data, bytes, width, height); });
 }
 

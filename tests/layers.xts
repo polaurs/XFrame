@@ -30,7 +30,8 @@ fn test(c: g.Canvas): i32 {
   let pixels: Array<u8> = [0, 255, 0, 255];
   unsafe(() => {
     if (g.uploadBgra(c, 0, 1, addressOf(pixels[0]), 3, 1, 1)) { return 7; }
-    if (!g.uploadBgra(c, 0, 1, addressOf(pixels[0]), 4, 1, 1)) { return 8; }
+    const input: ReadonlyPtr<u8> = addressOf(pixels[0]);
+    if (!g.uploadBgra(c, 0, 1, input, 4, 1, 1)) { return 8; }
   });
   if (!g.image(c, 0, 50, 1, 20, 20, 10, 1.57, 1)) { return 9; }
   if (!g.gradient(c, 80, 2, 70, 18, 8, green, white, 1, false)) { return 10; }
@@ -51,6 +52,9 @@ fn test(c: g.Canvas): i32 {
   unsafe(() => {
     const pixelsOut = overlay.frameBgra(c.id, addressOf(width), addressOf(height));
     if (width != 320 || height != 180 || !sameFrame(c.id, pixelsOut)) { return 31; }
+    // The uploaded green square covers physical pixel (120, 20) at 2x DPI.
+    const greenByte = ((width as usize) * 20 + 120) * 4 + 1;
+    if (ptrRead(ptrOffset(pixelsOut, greenByte)) != 255) { return 34; }
   });
   unsafe(() => { if (!check(c.id)) { return 15; } });
   if (!g.begin(c, 0) || !g.clip(c, 0, 0, 10, 10) || g.end(c)) { return 16; }
@@ -64,7 +68,7 @@ fn test(c: g.Canvas): i32 {
   return 0;
 }
 
-declare fn sameFrame(id: usize, pixels: Ptr<u8>): boolean from "same_frame";
+declare fn sameFrame(id: usize, pixels: ReadonlyPtr<u8>): boolean from "same_frame";
 
 fn main(): i32 {
   const w = view.open("layer test", 320, 180, false);
